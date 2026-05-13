@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>考试成绩 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .result-header {
+            background: linear-gradient(180deg, #2F8CFF 0%, #5BA3FF 100%);
+            padding: 40px 0 30px;
+            text-align: center;
+            position: relative;
+        }
+        .result-header.fail { background: linear-gradient(180deg, #E8533F 0%, #F07B6A 100%); }
+        .result-title { color: rgba(255,255,255,0.9); font-size: 16px; margin-bottom: 12px; }
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            margin: 0 auto 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .score-num { font-size: 48px; font-weight: 300; color: #fff; line-height: 1; }
+        .score-total { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+        .result-status {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .result-status.pass { color: #18C79A; }
+        .result-status.fail { color: #fff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #fff;
+            margin: 0;
+            border-bottom: 8px solid #F5F5F5;
+        }
+        .stat-cell {
+            text-align: center;
+            padding: 16px 8px;
+            border-right: 1px solid #f0f0f0;
+        }
+        .stat-cell:last-child { border-right: none; }
+        .stat-val { font-size: 20px; font-weight: 600; color: #333; }
+        .stat-val.green { color: #18C79A; }
+        .stat-val.red { color: #E8533F; }
+        .stat-label { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .type-breakdown {
+            background: #fff;
+            margin-top: 8px;
+            padding: 16px;
+        }
+        .section-title { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 12px; }
+        .type-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .type-row:last-child { border-bottom: none; }
+        .type-name { flex: 1; font-size: 14px; color: #333; }
+        .type-stats { display: flex; gap: 16px; font-size: 13px; }
+        .type-correct { color: #18C79A; }
+        .type-wrong { color: #E8533F; }
+
+        .action-buttons {
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+        .btn-review { background: #FFF8ED; color: #C8802C; }
+        .btn-retry { background: #2F8CFF; color: #fff; }
+        .btn-home { background: #F5F5F5; color: #666; }
+
+        .wrong-list { background: #fff; margin-top: 8px; padding: 16px; }
+        .wrong-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+        .wrong-item:last-child { border-bottom: none; }
+        .wrong-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .wrong-badge { font-size: 11px; background: #FFE8E8; color: #E8533F; padding: 2px 8px; border-radius: 4px; }
+        .wrong-text { font-size: 14px; color: #333; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="result-header" id="resultHeader">
+        <div class="result-title">模拟考试成绩</div>
+        <div class="score-circle">
+            <div class="score-num" id="scoreNum">0</div>
+            <div class="score-total">/ 30 分</div>
+        </div>
+        <div class="result-status pass" id="resultStatus">恭喜通过！</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-cell">
+            <div class="stat-val">30</div>
+            <div class="stat-label">总题数</div>
+        </div>
+        <div class="stat-cell">
+            <div class="stat-val green" id="correctCount">25</div>
+            <div class="stat-label">正确</div>
+        </div>
+        <div class="stat-cell">
+            <div class="stat-val red" id="wrongCount">5</div>
+            <div class="stat-label">错误</div>
+        </div>
+        <div class="stat-cell">
+            <div class="stat-val">38<span style="font-size:12px;color:#999">分钟</span></div>
+            <div class="stat-label">用时</div>
+        </div>
+    </div>
+
+    <div class="type-breakdown">
+        <div class="section-title">题型分析</div>
+        <div class="type-row">
+            <div class="type-name">单选题</div>
+            <div class="type-stats">
+                <span class="type-correct">正确 9 题</span>
+                <span class="type-wrong">错误 1 题</span>
+            </div>
+        </div>
+        <div class="type-row">
+            <div class="type-name">多选题</div>
+            <div class="type-stats">
+                <span class="type-correct">正确 8 题</span>
+                <span class="type-wrong">错误 2 题</span>
+            </div>
+        </div>
+        <div class="type-row">
+            <div class="type-name">判断题</div>
+            <div class="type-stats">
+                <span class="type-correct">正确 8 题</span>
+                <span class="type-wrong">错误 2 题</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrong-list">
+        <div class="section-title">错题回顾（5题）</div>
+        <div class="wrong-item" onclick="window.location.href='answer.html?id=3'">
+            <div class="wrong-header">
+                <span class="wrong-badge">第 3 题</span>
+                <span style="font-size:12px;color:#999">多选题</span>
+            </div>
+            <div class="wrong-text">以下哪些属于面向对象编程的基本特征？</div>
+        </div>
+        <div class="wrong-item" onclick="window.location.href='answer.html?id=7'">
+            <div class="wrong-header">
+                <span class="wrong-badge">第 7 题</span>
+                <span style="font-size:12px;color:#999">单选题</span>
+            </div>
+            <div class="wrong-text">数据库事务的ACID特性中，"C"代表什么？</div>
+        </div>
+        <div class="wrong-item" onclick="window.location.href='answer.html?id=12'">
+            <div class="wrong-header">
+                <span class="wrong-badge">第 12 题</span>
+                <span style="font-size:12px;color:#999">判断题</span>
+            </div>
+            <div class="wrong-text">HTTP/2协议不支持服务端推送功能。</div>
+        </div>
+        <div class="wrong-item" onclick="window.location.href='answer.html?id=18'">
+            <div class="wrong-header">
+                <span class="wrong-badge">第 18 题</span>
+                <span style="font-size:12px;color:#999">多选题</span>
+            </div>
+            <div class="wrong-text">以下哪些是常见的Web攻击方式？</div>
+        </div>
+        <div class="wrong-item" onclick="window.location.href='answer.html?id=25'">
+            <div class="wrong-header">
+                <span class="wrong-badge">第 25 题</span>
+                <span style="font-size:12px;color:#999">判断题</span>
+            </div>
+            <div class="wrong-text">Git中，rebase操作不会改变提交历史。</div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-review" onclick="window.location.href='mistakes.html'">查看错题本</button>
+        <button class="btn btn-retry" onclick="window.location.href='exam.html'">再考一次</button>
+        <button class="btn btn-home" onclick="window.location.href='index.html'">返回首页</button>
+    </div>
+
+    <script>
+        var score = 25;
+        var passScore = 15;
+        var isPass = score >= passScore;
+        var correct = 25;
+        var wrong = 5;
+
+        if (!isPass) {
+            document.getElementById('resultHeader').classList.add('fail');
+            document.getElementById('resultStatus').textContent = '未通过，继续加油！';
+            document.getElementById('resultStatus').classList.add('fail');
+        }
+
+        var display = 0;
+        var timer = setInterval(function() {
+            display += 1;
+            if (display > score) { display = score; clearInterval(timer); }
+            document.getElementById('scoreNum').textContent = display;
+        }, 30);
+
+        document.getElementById('correctCount').textContent = correct;
+        document.getElementById('wrongCount').textContent = wrong;
+    </script>
+</body>
+</html>

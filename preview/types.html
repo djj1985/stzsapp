@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>题型练习 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { font-size: 17px; font-weight: 600; }
+        .type-card {
+            background: #fff;
+            margin-top: 8px;
+            padding: 20px 16px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .type-card:active { background: #f9f9f9; }
+        .type-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-right: 14px; flex-shrink: 0;
+        }
+        .type-icon.single { background: #EBF4FF; color: #2F8CFF; }
+        .type-icon.multi { background: #FFF0ED; color: #E8533F; }
+        .type-icon.judge { background: #F0FFF4; color: #18C79A; }
+        .type-info { flex: 1; }
+        .type-name { font-size: 16px; font-weight: 600; color: #333; }
+        .type-desc { font-size: 13px; color: #999; margin-top: 4px; }
+        .type-count { font-size: 14px; color: #2F8CFF; font-weight: 500; }
+        .type-arrow { color: #ccc; margin-left: 8px; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            返回
+        </div>
+        <div class="nav-title">题型练习</div>
+        <div style="width:50px"></div>
+    </div>
+
+    <div class="type-card" onclick="window.location.href='answer.html?mode=type&type=single'">
+        <div class="type-icon single">单</div>
+        <div class="type-info">
+            <div class="type-name">单选题</div>
+            <div class="type-desc">四选一，每题只有一个正确答案</div>
+        </div>
+        <div class="type-count">160 题</div>
+        <div class="type-arrow">›</div>
+    </div>
+
+    <div class="type-card" onclick="window.location.href='answer.html?mode=type&type=multi'">
+        <div class="type-icon multi">多</div>
+        <div class="type-info">
+            <div class="type-name">多选题</div>
+            <div class="type-desc">至少两个正确选项，少选得部分分</div>
+        </div>
+        <div class="type-count">90 题</div>
+        <div class="type-arrow">›</div>
+    </div>
+
+    <div class="type-card" onclick="window.location.href='answer.html?mode=type&type=judge'">
+        <div class="type-icon judge">判</div>
+        <div class="type-info">
+            <div class="type-name">判断题</div>
+            <div class="type-desc">判断对错，快速检验知识掌握度</div>
+        </div>
+        <div class="type-count">150 题</div>
+        <div class="type-arrow">›</div>
+    </div>
+</body>
+</html>

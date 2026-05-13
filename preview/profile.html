@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>个人中心 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .profile-header {
+            background: linear-gradient(180deg, #2F8CFF 0%, #5BA3FF 100%);
+            padding: 40px 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .profile-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; color: #fff;
+        }
+        .profile-info { flex: 1; }
+        .profile-name { font-size: 20px; font-weight: 600; color: #fff; }
+        .profile-id { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+
+        .stats-bar {
+            display: flex;
+            background: #fff;
+            margin: -20px 16px 0;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: relative;
+            z-index: 10;
+        }
+        .stat-item { flex: 1; text-align: center; }
+        .stat-val { font-size: 20px; font-weight: 600; color: #333; }
+        .stat-label { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .menu-group {
+            background: #fff;
+            margin-top: 12px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+        .menu-item:active { background: #f9f9f9; }
+        .menu-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 12px; font-size: 18px;
+        }
+        .menu-icon.blue { background: #EBF4FF; }
+        .menu-icon.orange { background: #FFF8ED; }
+        .menu-icon.green { background: #F0FFF4; }
+        .menu-icon.purple { background: #F5F0FF; }
+        .menu-icon.red { background: #FFF0ED; }
+        .menu-icon.gray { background: #F5F5F5; }
+        .menu-text { flex: 1; font-size: 15px; color: #333; }
+        .menu-arrow { color: #ccc; font-size: 14px; }
+        .menu-extra { font-size: 13px; color: #999; margin-right: 8px; }
+
+        .section-title {
+            padding: 16px 16px 8px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .logout-btn {
+            margin: 24px 16px;
+            padding: 14px;
+            background: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            color: #E8533F;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            width: calc(100% - 32px);
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-header">
+        <div class="profile-avatar" id="avatarText">用</div>
+        <div class="profile-info">
+            <div class="profile-name" id="profileName">用户</div>
+            <div class="profile-id" id="profileTime">登录时间：--</div>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-val">128</div>
+            <div class="stat-label">已练题</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">92%</div>
+            <div class="stat-label">正确率</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">5</div>
+            <div class="stat-label">错题</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-val">12</div>
+            <div class="stat-label">收藏</div>
+        </div>
+    </div>
+
+    <div class="section-title">练习功能</div>
+    <div class="menu-group">
+        <div class="menu-item" onclick="window.location.href='mistakes.html'">
+            <div class="menu-icon red">❌</div>
+            <div class="menu-text">我的错题</div>
+            <div class="menu-extra">5 题</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="window.location.href='favorites.html'">
+            <div class="menu-icon orange">⭐</div>
+            <div class="menu-text">我的收藏</div>
+            <div class="menu-extra">12 题</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="window.location.href='exam.html'">
+            <div class="menu-icon blue">📝</div>
+            <div class="menu-text">模拟考试</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="window.location.href='chapters.html'">
+            <div class="menu-icon green">📚</div>
+            <div class="menu-text">章节练习</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="window.location.href='types.html'">
+            <div class="menu-icon purple">📋</div>
+            <div class="menu-text">题型练习</div>
+            <div class="menu-arrow">›</div>
+        </div>
+    </div>
+
+    <div class="section-title">其他</div>
+    <div class="menu-group">
+        <div class="menu-item">
+            <div class="menu-icon blue">📊</div>
+            <div class="menu-text">学习报告</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-icon gray">⚙️</div>
+            <div class="menu-text">设置</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-icon gray">💬</div>
+            <div class="menu-text">意见反馈</div>
+            <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-icon gray">ℹ️</div>
+            <div class="menu-text">关于我们</div>
+            <div class="menu-extra">v1.0.0</div>
+            <div class="menu-arrow">›</div>
+        </div>
+    </div>
+
+    <button class="logout-btn" onclick="handleLogout()">退出登录</button>
+
+    <script>
+        var user = JSON.parse(localStorage.getItem('quiz_user') || 'null');
+        if (user) {
+            document.getElementById('profileName').textContent = user.username;
+            document.getElementById('profileTime').textContent = '登录时间：' + user.loginTime;
+            document.getElementById('avatarText').textContent = user.username.charAt(0);
+        }
+        function handleLogout() {
+            localStorage.removeItem('quiz_user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

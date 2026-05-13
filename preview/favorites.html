@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的收藏 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #fff;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px;
+            background: #2F8CFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+        .nav-back { color: #fff; cursor: pointer; }
+        .nav-back svg { width: 24px; height: 24px; }
+        .nav-title { color: #fff; font-size: 17px; font-weight: 600; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-right svg { width: 20px; height: 20px; fill: #fff; }
+
+        .stats-bar {
+            display: flex;
+            padding: 20px 16px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .stat-item { flex: 1; text-align: center; cursor: pointer; }
+        .stat-num { font-size: 24px; font-weight: 600; color: #2F8CFF; }
+        .stat-num .unit { font-size: 13px; font-weight: 400; color: #999; }
+        .stat-label { font-size: 13px; color: #666; margin-top: 4px; }
+
+        .filter-tabs {
+            display: flex;
+            padding: 12px 16px;
+            gap: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .filter-tab {
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+            background: #F5F5F5;
+            cursor: pointer;
+            border: none;
+        }
+        .filter-tab.active { background: #EBF4FF; color: #2F8CFF; }
+
+        .fav-list { padding: 0; }
+        .fav-item {
+            padding: 16px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+        .fav-item:active { background: #f9f9f9; }
+        .fav-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .fav-type { font-size: 12px; color: #999; background: #F5F5F5; padding: 2px 8px; border-radius: 4px; }
+        .fav-action { color: #2F8CFF; font-size: 13px; cursor: pointer; }
+        .fav-question { font-size: 15px; color: #333; line-height: 1.5; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .fav-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #999; }
+        .fav-meta span { display: flex; align-items: center; gap: 2px; }
+
+        .content { padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="nav-title">我的收藏</div>
+        <div class="nav-right">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-num">12<span class="unit">题</span></div>
+            <div class="stat-label">全部收藏</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">5<span class="unit">题</span></div>
+            <div class="stat-label">本月收藏</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">8<span class="unit">题</span></div>
+            <div class="stat-label">已掌握</div>
+        </div>
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-tab active">全部</button>
+        <button class="filter-tab">单选题</button>
+        <button class="filter-tab">多选题</button>
+        <button class="filter-tab">判断题</button>
+    </div>
+
+    <div class="fav-list">
+        <div class="fav-item" onclick="window.location.href='answer.html?id=1'">
+            <div class="fav-header">
+                <span class="fav-type">单选题</span>
+                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
+            </div>
+            <div class="fav-question">计算机网络中，TCP/IP协议族的传输层协议主要包括哪些？</div>
+            <div class="fav-meta">
+                <span>收藏于 2025-03-08</span>
+                <span>已练习 3 次</span>
+            </div>
+        </div>
+        <div class="fav-item" onclick="window.location.href='answer.html?id=2'">
+            <div class="fav-header">
+                <span class="fav-type">多选题</span>
+                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
+            </div>
+            <div class="fav-question">以下哪些属于面向对象编程的基本特征？（多选）</div>
+            <div class="fav-meta">
+                <span>收藏于 2025-03-07</span>
+                <span>已练习 1 次</span>
+            </div>
+        </div>
+        <div class="fav-item" onclick="window.location.href='answer.html?id=3'">
+            <div class="fav-header">
+                <span class="fav-type">判断题</span>
+                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
+            </div>
+            <div class="fav-question">HTTP协议是无状态的，即服务器不会记录客户端的请求状态。</div>
+            <div class="fav-meta">
+                <span>收藏于 2025-03-06</span>
+                <span>已练习 5 次</span>
+            </div>
+        </div>
+        <div class="fav-item" onclick="window.location.href='answer.html?id=4'">
+            <div class="fav-header">
+                <span class="fav-type">单选题</span>
+                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
+            </div>
+            <div class="fav-question">在数据库事务中，ACID特性中的"A"代表什么？</div>
+            <div class="fav-meta">
+                <span>收藏于 2025-03-05</span>
+                <span>已练习 2 次</span>
+            </div>
+        </div>
+        <div class="fav-item" onclick="window.location.href='answer.html?id=5'">
+            <div class="fav-header">
+                <span class="fav-type">单选题</span>
+                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
+            </div>
+            <div class="fav-question">以下哪种排序算法的平均时间复杂度为O(n log n)？</div>
+            <div class="fav-meta">
+                <span>收藏于 2025-03-04</span>
+                <span>已练习 4 次</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.filter-tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+                this.classList.add('active');
+            });
+        });
+        function toggleFav(el) {
+            el.textContent = el.textContent === '取消收藏' ? '已收藏' : '取消收藏';
+            el.style.color = el.textContent === '已收藏' ? '#2F8CFF' : '#999';
+        }
+    </script>
+</body>
+</html>

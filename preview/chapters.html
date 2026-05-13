@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>章节练习 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { font-size: 17px; font-weight: 600; }
+        .chapter-group { background: #fff; margin-top: 8px; }
+        .group-header {
+            padding: 14px 16px;
+            font-size: 15px; font-weight: 600; color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer;
+        }
+        .group-header .arrow { transition: transform 0.2s; color: #999; }
+        .group-header .arrow.open { transform: rotate(90deg); }
+        .chapter-list { overflow: hidden; transition: max-height 0.3s; }
+        .chapter-item {
+            display: flex; align-items: center; padding: 14px 16px;
+            border-bottom: 1px solid #f5f5f5; cursor: pointer;
+        }
+        .chapter-item:active { background: #f9f9f9; }
+        .ch-num {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: #F5F5F5; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #666; margin-right: 12px; flex-shrink: 0;
+        }
+        .ch-num.done { background: #18C79A; color: #fff; }
+        .ch-info { flex: 1; }
+        .ch-name { font-size: 14px; color: #333; }
+        .ch-meta { font-size: 12px; color: #999; margin-top: 4px; }
+        .ch-arrow { color: #ccc; font-size: 14px; }
+        .progress-bar { width: 60px; height: 4px; background: #E8E8E8; border-radius: 2px; margin-top: 4px; }
+        .progress-fill { height: 100%; background: #2F8CFF; border-radius: 2px; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            返回
+        </div>
+        <div class="nav-title">章节练习</div>
+        <div style="width:50px"></div>
+    </div>
+
+    <div class="chapter-group">
+        <div class="group-header" onclick="toggleGroup(this)">
+            第一章 计算机网络基础 <span class="arrow">›</span>
+        </div>
+        <div class="chapter-list">
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=1'">
+                <div class="ch-num done">1</div>
+                <div class="ch-info">
+                    <div class="ch-name">1.1 网络概述</div>
+                    <div class="ch-meta">20 题 · 已完成</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=2'">
+                <div class="ch-num done">2</div>
+                <div class="ch-info">
+                    <div class="ch-name">1.2 OSI参考模型</div>
+                    <div class="ch-meta">15 题 · 已完成</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=3'">
+                <div class="ch-num">3</div>
+                <div class="ch-info">
+                    <div class="ch-name">1.3 TCP/IP协议族</div>
+                    <div class="ch-meta">18 题 · 练习中</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-group">
+        <div class="group-header" onclick="toggleGroup(this)">
+            第二章 数据结构与算法 <span class="arrow">›</span>
+        </div>
+        <div class="chapter-list" style="max-height:0;overflow:hidden">
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=4'">
+                <div class="ch-num">1</div>
+                <div class="ch-info">
+                    <div class="ch-name">2.1 线性表</div>
+                    <div class="ch-meta">12 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=5'">
+                <div class="ch-num">2</div>
+                <div class="ch-info">
+                    <div class="ch-name">2.2 树与二叉树</div>
+                    <div class="ch-meta">16 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=6'">
+                <div class="ch-num">3</div>
+                <div class="ch-info">
+                    <div class="ch-name">2.3 排序算法</div>
+                    <div class="ch-meta">14 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-group">
+        <div class="group-header" onclick="toggleGroup(this)">
+            第三章 数据库原理 <span class="arrow">›</span>
+        </div>
+        <div class="chapter-list" style="max-height:0;overflow:hidden">
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=7'">
+                <div class="ch-num">1</div>
+                <div class="ch-info">
+                    <div class="ch-name">3.1 关系数据库</div>
+                    <div class="ch-meta">10 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=8'">
+                <div class="ch-num">2</div>
+                <div class="ch-info">
+                    <div class="ch-name">3.2 SQL语言</div>
+                    <div class="ch-meta">22 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chapter-group">
+        <div class="group-header" onclick="toggleGroup(this)">
+            第四章 操作系统 <span class="arrow">›</span>
+        </div>
+        <div class="chapter-list" style="max-height:0;overflow:hidden">
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=9'">
+                <div class="ch-num">1</div>
+                <div class="ch-info">
+                    <div class="ch-name">4.1 进程管理</div>
+                    <div class="ch-meta">15 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=10'">
+                <div class="ch-num">2</div>
+                <div class="ch-info">
+                    <div class="ch-name">4.2 内存管理</div>
+                    <div class="ch-meta">13 题</div>
+                </div>
+                <div class="ch-arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleGroup(header) {
+            var list = header.nextElementSibling;
+            var arrow = header.querySelector('.arrow');
+            if (list.style.maxHeight === '0px') {
+                list.style.maxHeight = list.scrollHeight + 'px';
+                list.style.overflow = 'visible';
+                arrow.classList.add('open');
+            } else {
+                list.style.maxHeight = '0px';
+                list.style.overflow = 'hidden';
+                arrow.classList.remove('open');
+            }
+        }
+    </script>
+</body>
+</html>
