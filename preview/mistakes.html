@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background: #fff;
+            background: #F5F5F5;
             max-width: 420px;
             margin: 0 auto;
             min-height: 100vh;
@@ -16,61 +16,35 @@
         }
         .nav-bar {
             height: 50px;
-            background: #E8533F;
+            background: #fff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 16px;
+            border-bottom: 1px solid #E8E8E8;
         }
-        .nav-back { color: #fff; cursor: pointer; }
-        .nav-back svg { width: 24px; height: 24px; }
-        .nav-title { color: #fff; font-size: 17px; font-weight: 600; }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { color: #333; font-size: 17px; font-weight: 600; }
         .nav-right { display: flex; align-items: center; gap: 12px; }
-        .nav-right svg { width: 20px; height: 20px; fill: #fff; }
+        .nav-right svg { width: 20px; height: 20px; }
 
         .dashboard {
             background: linear-gradient(180deg, #E8533F 0%, #F07B6A 100%);
-            padding: 30px 0 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
+            padding: 24px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
         }
-        .dashboard::before {
-            content: '';
-            position: absolute;
-            top: -30px;
-            left: -30px;
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-        }
-        .dashboard::after {
-            content: '';
-            position: absolute;
-            top: -20px;
-            right: -20px;
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.06);
-        }
-        .error-rate-label { color: rgba(255,255,255,0.9); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 16px; }
-        .error-rate-label svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.9); }
-        .error-rate-value { color: #fff; font-size: 64px; font-weight: 300; line-height: 1; }
-        .error-rate-value span { font-size: 24px; }
-        .gauge-bg {
-            width: 240px;
-            height: 120px;
-            margin: 0 auto;
-            position: relative;
-        }
-        .gauge-bg svg { width: 100%; height: 100%; }
+        .dash-item { text-align: center; color: #fff; }
+        .dash-num { font-size: 28px; font-weight: 300; }
+        .dash-label { font-size: 13px; opacity: 0.85; margin-top: 4px; }
 
         .stats-row {
             display: flex;
-            padding: 20px 16px;
+            padding: 16px;
             background: #fff;
+            border-bottom: 8px solid #F5F5F5;
         }
         .stat-item {
             flex: 1;
@@ -91,60 +65,32 @@
         .stat-num { font-size: 22px; font-weight: 600; color: #E8533F; }
         .stat-num .unit { font-size: 12px; font-weight: 400; color: #999; margin-left: 2px; }
         .stat-label { font-size: 14px; color: #333; margin-top: 4px; }
-        .stat-arrow { color: #ccc; font-size: 12px; margin-left: 2px; }
 
-        .vip-banner {
-            margin: 12px 16px;
-            background: #FFF8ED;
-            border-radius: 12px;
-            padding: 14px 16px;
+        .action-row {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            gap: 8px;
+            padding: 16px;
+            background: #fff;
+            margin-top: 8px;
         }
-        .vip-banner-text { font-size: 14px; color: #C8802C; flex: 1; }
-        .vip-btn {
-            background: linear-gradient(135deg, #F5A623, #E8533F);
-            color: #fff;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 13px;
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
-            position: relative;
+            border: none;
+            text-align: center;
         }
-        .vip-tag {
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            background: #F5A623;
-            color: #fff;
-            font-size: 8px;
-            padding: 1px 4px;
-            border-radius: 4px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 16px 12px;
-        }
-        .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #333;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .section-title svg { width: 16px; height: 16px; fill: #999; }
-        .section-action { font-size: 13px; color: #999; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+        .action-btn.primary { background: #E8533F; color: #fff; }
+        .action-btn.secondary { background: #FFF0ED; color: #E8533F; }
 
         .filter-tabs {
             display: flex;
-            padding: 0 16px 12px;
+            padding: 12px 16px;
             gap: 8px;
+            background: #fff;
         }
         .filter-tab {
             padding: 6px 16px;
@@ -157,20 +103,33 @@
         }
         .filter-tab.active { background: #FFF0ED; color: #E8533F; }
 
-        .question-type-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .wrong-item {
+            background: #fff;
+            margin-top: 8px;
             padding: 16px;
-            border-bottom: 1px solid #f5f5f5;
             cursor: pointer;
         }
-        .question-type-item:active { background: #f9f9f9; }
-        .type-name { font-size: 15px; color: #333; }
-        .type-count { color: #999; font-size: 14px; display: flex; align-items: center; gap: 4px; }
-        .type-count svg { width: 16px; height: 16px; fill: #ccc; }
+        .wrong-item:active { background: #f9f9f9; }
+        .wrong-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .wrong-badge { font-size: 11px; background: #FFE8E8; color: #E8533F; padding: 2px 8px; border-radius: 4px; }
+        .wrong-date { font-size: 12px; color: #999; margin-left: auto; }
+        .wrong-text { font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 8px; }
+        .wrong-answer-row { display: flex; gap: 16px; font-size: 12px; }
+        .wrong-answer-row .your { color: #E8533F; }
+        .wrong-answer-row .correct { color: #18C79A; }
+        .wrong-count { font-size: 11px; color: #999; margin-top: 6px; }
 
-        .content { padding-bottom: 20px; }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            background: #fff;
+            margin-top: 8px;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-text { font-size: 14px; }
+
+        .content { padding-bottom: 20px; background: #F5F5F5; }
     </style>
 </head>
 <body>
@@ -180,84 +139,120 @@
         </div>
         <div class="nav-title">我的错题</div>
         <div class="nav-right">
-            <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="cursor:pointer" onclick="clearAllMistakes()">
+                <path d="M3 6h18M8 6V4h8v2M5 6v14a2 2 0 002 2h10a2 2 0 002-2V6"/>
+            </svg>
         </div>
     </div>
 
     <div class="dashboard">
-        <div class="gauge-bg">
-            <svg viewBox="0 0 240 120">
-                <path d="M20,120 A100,100 0 0,1 220,120" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="12" stroke-linecap="round"/>
-                <path d="M20,120 A100,100 0 0,1 38,47" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="12" stroke-linecap="round" stroke-dasharray="4,4"/>
-            </svg>
+        <div class="dash-item">
+            <div class="dash-num" id="totalWrong">0</div>
+            <div class="dash-label">累计错题</div>
         </div>
-        <div class="error-rate-label">
-            错误率
-            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1"/><text x="8" y="12" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.9)">?</text></svg>
+        <div class="dash-item">
+            <div class="dash-num" id="todayWrong">0</div>
+            <div class="dash-label">今日错题</div>
         </div>
-        <div class="error-rate-value">8<span>%</span></div>
-    </div>
-
-    <div class="stats-row">
-        <div class="stat-item" onclick="window.location.href='mistake-list.html?type=all'">
-            <div class="stat-num">4<span class="unit">题</span></div>
-            <div class="stat-label">全部错题<span class="stat-arrow">></span></div>
-        </div>
-        <div class="stat-item" onclick="window.location.href='mistake-list.html?type=today'">
-            <div class="stat-num">0<span class="unit">题</span></div>
-            <div class="stat-label">今日错题<span class="stat-arrow">></span></div>
-        </div>
-        <div class="stat-item" onclick="window.location.href='practice.html?mode=review'">
-            <div class="stat-num">6<span class="unit">题</span></div>
-            <div class="stat-label">举一反三<span class="stat-arrow">></span></div>
+        <div class="dash-item">
+            <div class="dash-num" id="errorRate">0%</div>
+            <div class="dash-label">错误率</div>
         </div>
     </div>
 
-    <div class="vip-banner">
-        <div class="vip-banner-text">智能聚类试题，举一反三攻克薄弱项</div>
-        <button class="vip-btn" onclick="window.location.href='practice.html?mode=review'">去练习<span class="vip-tag">VIP</span></button>
+    <div class="action-row">
+        <button class="action-btn primary" onclick="doMistakePractice()">错题重做</button>
+        <button class="action-btn secondary" onclick="doMistakeExam()">错题考试</button>
     </div>
 
-    <div class="content">
-        <div class="section-header">
-            <div class="section-title">
-                错题分布
-                <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="#999" stroke-width="1"/><text x="8" y="12" text-anchor="middle" font-size="10" fill="#999">?</text></svg>
-            </div>
-            <div class="section-action">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="#999"><path d="M2,4 L14,4 M2,8 L14,8 M2,12 L14,12 M5,2 L5,6 M11,6 L11,10 M7,10 L7,14" stroke="#999" stroke-width="1.5"/></svg>
-                错题管理
-            </div>
-        </div>
-
-        <div class="filter-tabs">
-            <button class="filter-tab active">题型分类</button>
-            <button class="filter-tab">章节分类</button>
-            <button class="filter-tab">错题次数</button>
-        </div>
-
-        <div class="question-type-item" onclick="window.location.href='mistake-list.html?type=single'">
-            <div class="type-name">单选题</div>
-            <div class="type-count">4 题 <svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="#ccc" stroke-width="2" fill="none"/></svg></div>
-        </div>
-        <div class="question-type-item" onclick="window.location.href='mistake-list.html?type=multi'">
-            <div class="type-name">多选题</div>
-            <div class="type-count">0 题 <svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="#ccc" stroke-width="2" fill="none"/></svg></div>
-        </div>
-        <div class="question-type-item" onclick="window.location.href='mistake-list.html?type=judge'">
-            <div class="type-name">判断题</div>
-            <div class="type-count">0 题 <svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="#ccc" stroke-width="2" fill="none"/></svg></div>
-        </div>
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterType(this, 'all')">全部</button>
+        <button class="filter-tab" onclick="filterType(this, '单选题')">单选题</button>
+        <button class="filter-tab" onclick="filterType(this, '多选题')">多选题</button>
+        <button class="filter-tab" onclick="filterType(this, '判断题')">判断题</button>
     </div>
+
+    <div class="content" id="wrongList"></div>
 
     <script>
-        document.querySelectorAll('.filter-tab').forEach(function(tab) {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
-                this.classList.add('active');
-            });
-        });
+        var mistakes = JSON.parse(localStorage.getItem('quiz_mistakes') || '[]');
+        var totalAnswered = parseInt(localStorage.getItem('quiz_total_answered') || '0');
+
+        (function init() {
+            var today = new Date().toDateString();
+            var todayCount = 0;
+            for (var i = 0; i < mistakes.length; i++) {
+                if (new Date(mistakes[i].date).toDateString() === today) todayCount++;
+            }
+
+            document.getElementById('totalWrong').textContent = mistakes.length;
+            document.getElementById('todayWrong').textContent = todayCount;
+            document.getElementById('errorRate').textContent = totalAnswered > 0 ? Math.round(mistakes.length / totalAnswered * 100) + '%' : '0%';
+
+            renderList(mistakes);
+        })();
+
+        function renderList(items) {
+            var container = document.getElementById('wrongList');
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">暂无错题，继续保持！</div></div>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < items.length; i++) {
+                var m = items[i];
+                html += '<div class="wrong-item" data-type="' + m.type + '" onclick="viewMistake(' + m.questionId + ')">';
+                html += '<div class="wrong-header">';
+                html += '<span class="wrong-badge">' + m.type + '</span>';
+                html += '<span class="wrong-date">' + m.date + '</span>';
+                html += '</div>';
+                html += '<div class="wrong-text">' + m.question + '</div>';
+                html += '<div class="wrong-answer-row">';
+                html += '<span class="your">你的答案：' + m.userAnswer + '</span>';
+                html += '<span class="correct">正确答案：' + m.correctAnswer + '</span>';
+                html += '</div>';
+                html += '<div class="wrong-count">错 ' + m.wrongCount + ' 次</div>';
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function filterType(el, type) {
+            document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            if (type === 'all') {
+                renderList(mistakes);
+            } else {
+                var filtered = [];
+                for (var i = 0; i < mistakes.length; i++) {
+                    if (mistakes[i].type === type) filtered.push(mistakes[i]);
+                }
+                renderList(filtered);
+            }
+        }
+
+        function viewMistake(id) {
+            window.location.href = 'answer.html?mode=review&id=' + id;
+        }
+
+        function doMistakePractice() {
+            if (mistakes.length === 0) { alert('暂无错题'); return; }
+            window.location.href = 'answer.html?mode=mistake-practice';
+        }
+
+        function doMistakeExam() {
+            if (mistakes.length === 0) { alert('暂无错题'); return; }
+            window.location.href = 'answer.html?mode=mistake-exam';
+        }
+
+        function clearAllMistakes() {
+            if (mistakes.length === 0) return;
+            if (confirm('确定要清空所有错题吗？')) {
+                localStorage.removeItem('quiz_mistakes');
+                localStorage.removeItem('quiz_total_answered');
+                window.location.reload();
+            }
+        }
     </script>
 </body>
 </html>

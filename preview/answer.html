@@ -16,37 +16,20 @@
             padding-bottom: 120px;
         }
         .nav-bar {
-            height: 50px;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 16px;
-            border-bottom: 1px solid #E8E8E8;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            height: 50px; background: #fff; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8; position: sticky; top: 0; z-index: 100;
         }
         .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
         .nav-back svg { width: 20px; height: 20px; }
         .nav-title { font-size: 16px; font-weight: 600; color: #333; }
         .nav-action { color: #2F8CFF; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .nav-timer { color: #E8533F; font-size: 15px; font-weight: 600; }
 
-        .progress-bar {
-            height: 4px;
-            background: #E8E8E8;
-            position: sticky;
-            top: 50px;
-            z-index: 99;
-        }
+        .progress-bar { height: 4px; background: #E8E8E8; position: sticky; top: 50px; z-index: 99; }
         .progress-fill { height: 100%; background: #2F8CFF; transition: width 0.3s; }
 
         .question-header {
-            background: #fff;
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            background: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between;
             border-bottom: 1px solid #f0f0f0;
         }
         .q-num { font-size: 14px; color: #666; }
@@ -54,37 +37,20 @@
         .q-type { font-size: 12px; background: #EBF4FF; color: #2F8CFF; padding: 4px 12px; border-radius: 12px; }
 
         .question-content {
-            background: #fff;
-            padding: 20px 16px;
-            font-size: 16px;
-            line-height: 1.7;
-            color: #333;
+            background: #fff; padding: 20px 16px; font-size: 16px; line-height: 1.7; color: #333;
             border-bottom: 8px solid #F5F5F5;
         }
 
         .options { background: #fff; padding: 0 16px; }
         .option {
-            display: flex;
-            align-items: flex-start;
-            padding: 14px 0;
-            border-bottom: 1px solid #f5f5f5;
-            cursor: pointer;
-            gap: 12px;
+            display: flex; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #f5f5f5;
+            cursor: pointer; gap: 12px;
         }
         .option:last-child { border-bottom: none; }
         .option-letter {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 2px solid #ddd;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: 600;
-            color: #666;
-            flex-shrink: 0;
-            transition: all 0.2s;
+            width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd;
+            display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+            color: #666; flex-shrink: 0; transition: all 0.2s;
         }
         .option-text { flex: 1; font-size: 15px; line-height: 1.6; padding-top: 3px; }
         .option.selected .option-letter { background: #2F8CFF; border-color: #2F8CFF; color: #fff; }
@@ -94,21 +60,11 @@
         .option.wrong .option-letter { background: #E8533F; border-color: #E8533F; color: #fff; }
         .option.wrong .option-text { color: #E8533F; }
 
-        .analysis {
-            background: #fff;
-            margin-top: 8px;
-            border-radius: 12px;
-            overflow: hidden;
-            display: none;
-        }
+        .analysis { background: #fff; margin-top: 8px; border-radius: 12px; overflow: hidden; display: none; }
         .analysis.show { display: block; }
         .analysis-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            background: #FFF8ED;
-            cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+            background: #FFF8ED; cursor: pointer;
         }
         .analysis-title { font-size: 14px; color: #C8802C; font-weight: 600; display: flex; align-items: center; gap: 6px; }
         .analysis-toggle { color: #C8802C; font-size: 12px; }
@@ -116,105 +72,76 @@
         .analysis-body .answer { color: #18C79A; font-weight: 600; margin-bottom: 8px; }
 
         .bottom-bar {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 420px;
-            background: #fff;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-top: 1px solid #E8E8E8;
-            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px;
+            background: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+            border-top: 1px solid #E8E8E8; box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
         }
         .bottom-btn {
-            flex: 1;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 14px;
-            cursor: pointer;
-            text-align: center;
-            border: none;
+            flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; cursor: pointer;
+            text-align: center; border: none;
         }
         .btn-fav { background: #FFF8ED; color: #C8802C; }
+        .btn-fav.is-fav { background: #EBF4FF; color: #2F8CFF; }
         .btn-prev { background: #F5F5F5; color: #666; }
         .btn-submit { background: #2F8CFF; color: #fff; font-weight: 600; }
         .btn-next { background: #2F8CFF; color: #fff; font-weight: 600; }
-        .btn-card { background: #F5F5F5; color: #666; font-size: 13px; }
+        .btn-exam-submit { background: #E8533F; color: #fff; font-weight: 600; }
 
-        .question-card {
-            background: #fff;
-            padding: 16px;
-            margin-top: 8px;
-        }
+        .question-card { background: #fff; padding: 16px; margin-top: 8px; }
         .card-title { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 12px; }
         .card-numbers { display: flex; flex-wrap: wrap; gap: 8px; }
         .card-num {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            background: #F5F5F5;
-            color: #666;
-            cursor: pointer;
+            width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; background: #F5F5F5; color: #666; cursor: pointer;
         }
         .card-num.answered { background: #2F8CFF; color: #fff; }
         .card-num.current { border: 2px solid #2F8CFF; }
         .card-num.wrong-answer { background: #E8533F; color: #fff; }
         .card-num.correct-answer { background: #18C79A; color: #fff; }
+
+        .confirm-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .confirm-modal.show { display: flex; }
+        .confirm-box {
+            background: #fff; border-radius: 16px; padding: 24px; width: 80%; max-width: 320px; text-align: center;
+        }
+        .confirm-title { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+        .confirm-msg { font-size: 14px; color: #666; margin-bottom: 20px; line-height: 1.6; }
+        .confirm-btns { display: flex; gap: 12px; }
+        .confirm-btn { flex: 1; padding: 12px; border-radius: 10px; font-size: 15px; cursor: pointer; border: none; }
+        .confirm-cancel { background: #F5F5F5; color: #666; }
+        .confirm-ok { background: #E8533F; color: #fff; }
     </style>
 </head>
 <body>
     <div class="nav-bar">
-        <div class="nav-back" onclick="history.back()">
+        <div class="nav-back" onclick="goBack()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
             <span>返回</span>
         </div>
         <div class="nav-title" id="pageTitle">顺序练习</div>
-        <div class="nav-action" onclick="toggleCard()">
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#2F8CFF" stroke-width="1.5">
-                <rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/>
-                <rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/>
-            </svg>
-            <span>答题卡</span>
+        <div id="navRight">
+            <div class="nav-action" onclick="toggleCard()">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#2F8CFF" stroke-width="1.5">
+                    <rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/>
+                    <rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/>
+                </svg>
+                <span>答题卡</span>
+            </div>
         </div>
     </div>
 
-    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 10%"></div></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
 
     <div class="question-header">
-        <div class="q-num">第 <span id="qNum">1</span> / <span>10</span> 题</div>
+        <div class="q-num">第 <span id="qNum">1</span> / <span id="qTotal">0</span> 题</div>
         <div class="q-type" id="qType">单选题</div>
     </div>
 
-    <div class="question-content" id="questionText">
-        计算机网络中，TCP/IP协议族的传输层协议主要包括哪些？
-    </div>
-
-    <div class="options" id="optionsContainer">
-        <div class="option" onclick="selectOption(this, 'A')">
-            <div class="option-letter">A</div>
-            <div class="option-text">TCP 和 UDP</div>
-        </div>
-        <div class="option" onclick="selectOption(this, 'B')">
-            <div class="option-letter">B</div>
-            <div class="option-text">HTTP 和 HTTPS</div>
-        </div>
-        <div class="option" onclick="selectOption(this, 'C')">
-            <div class="option-letter">C</div>
-            <div class="option-text">IP 和 ICMP</div>
-        </div>
-        <div class="option" onclick="selectOption(this, 'D')">
-            <div class="option-letter">D</div>
-            <div class="option-text">FTP 和 SMTP</div>
-        </div>
-    </div>
+    <div class="question-content" id="questionText"></div>
+    <div class="options" id="optionsContainer"></div>
 
     <div class="analysis" id="analysisPanel">
         <div class="analysis-header" onclick="toggleAnalysis()">
@@ -224,123 +151,356 @@
             </div>
             <div class="analysis-toggle" id="analysisToggle">展开</div>
         </div>
-        <div class="analysis-body" id="analysisBody">
-            <div class="answer">正确答案：A</div>
-            <p>TCP/IP协议族的传输层主要包括两个协议：</p>
-            <p>1. <strong>TCP（传输控制协议）</strong>：面向连接的、可靠的传输协议，提供数据完整性保障。</p>
-            <p>2. <strong>UDP（用户数据报协议）</strong>：无连接的、不可靠的传输协议，但传输效率高。</p>
-            <p style="margin-top:8px; color:#999;">HTTP/HTTPS属于应用层协议，IP/ICMP属于网络层协议，FTP/SMTP属于应用层协议。</p>
-        </div>
+        <div class="analysis-body" id="analysisBody"></div>
     </div>
 
     <div class="question-card" id="questionCard" style="display:none">
         <div class="card-title">答题卡</div>
-        <div class="card-numbers" id="cardNumbers">
-            <div class="card-num current">1</div>
-            <div class="card-num">2</div>
-            <div class="card-num">3</div>
-            <div class="card-num">4</div>
-            <div class="card-num">5</div>
-            <div class="card-num">6</div>
-            <div class="card-num">7</div>
-            <div class="card-num">8</div>
-            <div class="card-num">9</div>
-            <div class="card-num">10</div>
-        </div>
+        <div class="card-numbers" id="cardNumbers"></div>
     </div>
 
-    <div class="bottom-bar">
-        <button class="bottom-btn btn-fav" onclick="toggleFav(this)">收藏</button>
+    <div class="bottom-bar" id="bottomBar">
+        <button class="bottom-btn btn-fav" id="favBtn" onclick="toggleFav()">收藏</button>
         <button class="bottom-btn btn-prev" onclick="prevQuestion()">上一题</button>
         <button class="bottom-btn btn-submit" id="submitBtn" onclick="submitAnswer()">提交</button>
         <button class="bottom-btn btn-next" id="nextBtn" onclick="nextQuestion()" style="display:none">下一题</button>
     </div>
 
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-box">
+            <div class="confirm-title" id="confirmTitle">确认交卷？</div>
+            <div class="confirm-msg" id="confirmMsg">你还有未作答的题目，确认要交卷吗？</div>
+            <div class="confirm-btns">
+                <button class="confirm-btn confirm-cancel" onclick="closeConfirm()">继续答题</button>
+                <button class="confirm-btn confirm-ok" onclick="confirmSubmit()">确认交卷</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        var currentQ = 1;
-        var totalQ = 10;
+        // Full question bank
+        var allQuestions = [
+            { id: 1, type: '单选题', correct: 'A', question: '计算机网络中，TCP/IP协议族的传输层协议主要包括哪些？', options: { A: 'TCP 和 UDP', B: 'HTTP 和 HTTPS', C: 'IP 和 ICMP', D: 'FTP 和 SMTP' }, analysis: 'TCP/IP协议族的传输层主要包括两个协议：1. TCP（传输控制协议）：面向连接的、可靠的传输协议。2. UDP（用户数据报协议）：无连接的、不可靠的传输协议。HTTP/HTTPS属于应用层协议，IP/ICMP属于网络层协议。' },
+            { id: 2, type: '单选题', correct: 'B', question: 'OSI七层模型中，负责端到端可靠传输的是哪一层？', options: { A: '网络层', B: '传输层', C: '会话层', D: '应用层' }, analysis: '传输层（Transport Layer）负责端到端的可靠传输，提供流量控制、差错控制等功能。主要协议有TCP和UDP。' },
+            { id: 3, type: '单选题', correct: 'C', question: '以下哪个IP地址属于私有地址？', options: { A: '8.8.8.8', B: '202.108.22.5', C: '192.168.1.1', D: '114.114.114.114' }, analysis: '私有地址范围：10.0.0.0/8、172.16.0.0/12、192.168.0.0/16。192.168.1.1 属于私有地址，其他选项均为公网IP。' },
+            { id: 4, type: '多选题', correct: 'AB', question: '以下哪些属于HTTP请求方法？（多选）', options: { A: 'GET', B: 'POST', C: 'PUSH', D: 'FETCH' }, analysis: 'HTTP常用请求方法包括：GET（获取资源）、POST（提交数据）、PUT（更新资源）、DELETE（删除资源）、HEAD、OPTIONS、PATCH等。PUSH和FETCH不是标准HTTP方法。' },
+            { id: 5, type: '单选题', correct: 'D', question: 'DNS协议默认使用哪个端口号？', options: { A: '21', B: '22', C: '80', D: '53' }, analysis: 'DNS（域名系统）默认使用UDP端口53。端口21是FTP，22是SSH，80是HTTP。' },
+            { id: 6, type: '判断题', correct: 'A', question: 'TCP是面向连接的协议，UDP是无连接的协议。', options: { A: '正确', B: '错误' }, analysis: 'TCP（Transmission Control Protocol）是面向连接的可靠传输协议，建立连接需要三次握手。UDP（User Datagram Protocol）是无连接的不可靠传输协议。' },
+            { id: 7, type: '单选题', correct: 'B', question: 'HTTP状态码301表示什么意思？', options: { A: '请求成功', B: '永久重定向', C: '临时重定向', D: '未授权' }, analysis: 'HTTP 301 Moved Permanently 表示请求的资源已被永久移动到新位置。200表示成功，302表示临时重定向，401表示未授权。' },
+            { id: 8, type: '多选题', correct: 'ACD', question: '以下哪些属于关系型数据库？（多选）', options: { A: 'MySQL', B: 'Redis', C: 'PostgreSQL', D: 'Oracle' }, analysis: 'MySQL、PostgreSQL、Oracle都是关系型数据库（RDBMS），使用SQL语言。Redis是键值型NoSQL数据库。' },
+            { id: 9, type: '单选题', correct: 'A', question: '在关系型数据库中，用于唯一标识表中每条记录的字段称为？', options: { A: '主键', B: '外键', C: '索引', D: '视图' }, analysis: '主键（Primary Key）用于唯一标识表中的每条记录，不能为NULL且不能重复。外键用于建立表间关联，索引用于加速查询，视图是虚拟表。' },
+            { id: 10, type: '判断题', correct: 'A', question: 'HTTPS是在HTTP基础上加入了SSL/TLS加密层的安全协议。', options: { A: '正确', B: '错误' }, analysis: 'HTTPS = HTTP + SSL/TLS，通过SSL/TLS协议对HTTP通信进行加密，保证数据传输的安全性。默认使用443端口。' },
+            { id: 11, type: '单选题', correct: 'C', question: '以下哪种数据结构适合实现浏览器的"前进"和"后退"功能？', options: { A: '队列', B: '链表', C: '栈', D: '树' }, analysis: '浏览器的前进后退功能使用两个栈实现：一个后退栈和一个前进栈。每次访问新页面时，当前页面压入后退栈；后退时，当前页面压入前进栈。' },
+            { id: 12, type: '单选题', correct: 'B', question: '时间复杂度为O(n log n)的排序算法是？', options: { A: '冒泡排序', B: '快速排序', C: '选择排序', D: '插入排序' }, analysis: '快速排序的平均时间复杂度为O(n log n)。冒泡排序、选择排序、插入排序的时间复杂度均为O(n²)。' },
+            { id: 13, type: '多选题', correct: 'ABC', question: '以下哪些是JavaScript的基本数据类型？（多选）', options: { A: 'String', B: 'Number', C: 'Boolean', D: 'Array' }, analysis: 'JavaScript基本数据类型（primitive types）：String、Number、Boolean、Undefined、Null、Symbol、BigInt。Array是引用类型（对象类型）。' },
+            { id: 14, type: '判断题', correct: 'B', question: '在JavaScript中，null和undefined是相同的值。', options: { A: '正确', B: '错误' }, analysis: 'null和undefined是不同的值。undefined表示变量已声明但未赋值，null表示"空值"或"无对象"。虽然 null == undefined 为 true，但 null === undefined 为 false。' },
+            { id: 15, type: '单选题', correct: 'D', question: 'Git中，用于将远程仓库的更新合并到当前分支的命令是？', options: { A: 'git push', B: 'git commit', C: 'git fetch', D: 'git pull' }, analysis: 'git pull = git fetch + git merge，用于从远程获取更新并合并到当前分支。git push是推送，git commit是提交，git fetch只获取不合并。' }
+        ];
+
+        // State
+        var questions = [];
+        var currentQ = 0;
         var selectedAnswer = '';
-        var correctAnswer = 'A';
         var answered = {};
+        var mode = 'practice';
+        var examTimer = null;
+        var examTimeLeft = 0;
+        var favorites = JSON.parse(localStorage.getItem('quiz_favorites') || '[]');
+        var mistakes = JSON.parse(localStorage.getItem('quiz_mistakes') || '[]');
+        var totalAnswered = parseInt(localStorage.getItem('quiz_total_answered') || '0');
+        var showAnalysisOnAnswer = true;
+
+        // Init
+        (function init() {
+            var params = new URLSearchParams(window.location.search);
+            mode = params.get('mode') || 'practice';
+            var reviewId = params.get('id');
+            var examTime = parseInt(params.get('time')) || 40;
+
+            if (mode === 'exam') {
+                questions = allQuestions.slice();
+                shuffleArray(questions);
+                document.getElementById('pageTitle').textContent = '模拟考试';
+                document.getElementById('navRight').innerHTML = '<div class="nav-timer" id="examTimer">' + formatTime(examTime * 60) + '</div>';
+                examTimeLeft = examTime * 60;
+                startExamTimer();
+                document.getElementById('favBtn').style.display = 'none';
+                showAnalysisOnAnswer = false;
+            } else if (mode === 'review' && reviewId) {
+                var q = null;
+                for (var i = 0; i < allQuestions.length; i++) {
+                    if (allQuestions[i].id === parseInt(reviewId)) { q = allQuestions[i]; break; }
+                }
+                if (!q) { alert('题目不存在'); window.location.href = 'mistakes.html'; return; }
+                questions = [q];
+                document.getElementById('pageTitle').textContent = '错题回顾';
+                document.getElementById('favBtn').style.display = 'block';
+            } else if (mode === 'mistake-practice') {
+                var mistakeIds = [];
+                for (var j = 0; j < mistakes.length; j++) { mistakeIds.push(mistakes[j].questionId); }
+                questions = [];
+                for (var k = 0; k < allQuestions.length; k++) {
+                    if (mistakeIds.indexOf(allQuestions[k].id) >= 0) questions.push(allQuestions[k]);
+                }
+                if (questions.length === 0) { alert('暂无错题'); window.location.href = 'mistakes.html'; return; }
+                document.getElementById('pageTitle').textContent = '错题重做';
+            } else if (mode === 'mistake-exam') {
+                var mIds = [];
+                for (var jj = 0; jj < mistakes.length; jj++) { mIds.push(mistakes[jj].questionId); }
+                questions = [];
+                for (var kk = 0; kk < allQuestions.length; kk++) {
+                    if (mIds.indexOf(allQuestions[kk].id) >= 0) questions.push(allQuestions[kk]);
+                }
+                if (questions.length === 0) { alert('暂无错题'); window.location.href = 'mistakes.html'; return; }
+                shuffleArray(questions);
+                document.getElementById('pageTitle').textContent = '错题考试';
+                document.getElementById('navRight').innerHTML = '<div class="nav-timer" id="examTimer">' + formatTime(examTime * 60) + '</div>';
+                examTimeLeft = examTime * 60;
+                startExamTimer();
+                document.getElementById('favBtn').style.display = 'none';
+                showAnalysisOnAnswer = false;
+            } else if (mode === 'fav-practice') {
+                var favIds = [];
+                for (var ff = 0; ff < favorites.length; ff++) { favIds.push(favorites[ff].questionId); }
+                questions = [];
+                for (var gg = 0; gg < allQuestions.length; gg++) {
+                    if (favIds.indexOf(allQuestions[gg].id) >= 0) questions.push(allQuestions[gg]);
+                }
+                if (questions.length === 0) { alert('暂无收藏'); window.location.href = 'favorites.html'; return; }
+                shuffleArray(questions);
+                document.getElementById('pageTitle').textContent = '收藏练习';
+            } else {
+                questions = allQuestions.slice();
+                document.getElementById('pageTitle').textContent = '顺序练习';
+            }
+
+            document.getElementById('qTotal').textContent = questions.length;
+            updateFavBtn();
+            renderQuestion();
+            renderCard();
+        })();
+
+        function shuffleArray(arr) {
+            for (var i = arr.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+            }
+        }
+
+        function formatTime(seconds) {
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function getQuestionIndex() {
+            return currentQ;
+        }
+
+        function renderQuestion() {
+            var q = questions[currentQ];
+            selectedAnswer = answered[currentQ] || '';
+
+            document.getElementById('qNum').textContent = currentQ + 1;
+            document.getElementById('qType').textContent = q.type;
+            document.getElementById('questionText').textContent = q.question;
+
+            var html = '';
+            var letters = ['A', 'B', 'C', 'D'];
+            for (var i = 0; i < letters.length; i++) {
+                var letter = letters[i];
+                if (!q.options[letter]) continue;
+                var classes = 'option';
+                if (answered[currentQ]) {
+                    if (mode === 'practice' || mode === 'review' || mode === 'mistake-practice') {
+                        if (q.correct.indexOf(letter) >= 0) classes += ' correct';
+                        else if (selectedAnswer.indexOf(letter) >= 0) classes += ' wrong';
+                    }
+                } else if (selectedAnswer.indexOf(letter) >= 0) {
+                    classes += ' selected';
+                }
+                html += '<div class="' + classes + '" onclick="selectOption(this, \'' + letter + '\')">';
+                html += '<div class="option-letter">' + letter + '</div>';
+                html += '<div class="option-text">' + q.options[letter] + '</div>';
+                html += '</div>';
+            }
+            document.getElementById('optionsContainer').innerHTML = html;
+
+            // Analysis
+            var panel = document.getElementById('analysisPanel');
+            if (answered[currentQ] && showAnalysisOnAnswer) {
+                panel.classList.add('show');
+                document.getElementById('analysisBody').innerHTML =
+                    '<div class="answer">正确答案：' + q.correct + '</div><p>' + q.analysis + '</p>';
+            } else {
+                panel.classList.remove('show');
+            }
+
+            updateButtons();
+            updateCard();
+            updateProgress();
+            updateFavBtn();
+        }
+
+        function updateButtons() {
+            var submitBtn = document.getElementById('submitBtn');
+            var nextBtn = document.getElementById('nextBtn');
+
+            if (mode === 'exam' || mode === 'mistake-exam') {
+                if (currentQ >= questions.length - 1) {
+                    submitBtn.style.display = 'block';
+                    submitBtn.textContent = '交卷';
+                    submitBtn.className = 'bottom-btn btn-exam-submit';
+                    nextBtn.style.display = 'none';
+                } else {
+                    submitBtn.style.display = 'none';
+                    nextBtn.style.display = 'block';
+                    nextBtn.textContent = '下一题';
+                }
+            } else {
+                if (answered[currentQ]) {
+                    submitBtn.style.display = 'none';
+                    nextBtn.style.display = currentQ < questions.length - 1 ? 'block' : 'none';
+                } else {
+                    submitBtn.style.display = 'block';
+                    submitBtn.textContent = selectedAnswer ? '确定' : '提交';
+                    nextBtn.style.display = 'none';
+                }
+            }
+        }
 
         function selectOption(el, letter) {
             if (answered[currentQ]) return;
+            var q = questions[currentQ];
+
+            if (q.type === '多选题') {
+                if (selectedAnswer.indexOf(letter) >= 0) {
+                    selectedAnswer = selectedAnswer.replace(letter, '');
+                } else {
+                    selectedAnswer += letter;
+                }
+            } else {
+                selectedAnswer = letter;
+            }
+
             document.querySelectorAll('.option').forEach(function(o) { o.classList.remove('selected'); });
-            el.classList.add('selected');
-            selectedAnswer = letter;
-            document.getElementById('submitBtn').textContent = '确定';
+            if (selectedAnswer) {
+                for (var i = 0; i < selectedAnswer.length; i++) {
+                    var l = selectedAnswer[i];
+                    document.querySelectorAll('.option').forEach(function(o) {
+                        if (o.querySelector('.option-letter').textContent === l) o.classList.add('selected');
+                    });
+                }
+            }
+            updateButtons();
+        }
+
+        function saveCurrentAnswer() {
+            if (selectedAnswer) {
+                answered[currentQ] = selectedAnswer;
+            }
+        }
+
+        function recordMistake(q, userAns) {
+            var existing = null;
+            for (var i = 0; i < mistakes.length; i++) {
+                if (mistakes[i].questionId === q.id) { existing = mistakes[i]; break; }
+            }
+            if (existing) {
+                existing.wrongCount++;
+                existing.date = new Date().toLocaleString();
+            } else {
+                mistakes.push({
+                    questionId: q.id,
+                    type: q.type,
+                    question: q.question,
+                    userAnswer: userAns,
+                    correctAnswer: q.correct,
+                    analysis: q.analysis,
+                    date: new Date().toLocaleString(),
+                    wrongCount: 1
+                });
+            }
+            localStorage.setItem('quiz_mistakes', JSON.stringify(mistakes));
+        }
+
+        function recordCorrect(q) {
+            // Remove from mistakes if it was there
+            for (var i = mistakes.length - 1; i >= 0; i--) {
+                if (mistakes[i].questionId === q.id) { mistakes.splice(i, 1); break; }
+            }
+            localStorage.setItem('quiz_mistakes', JSON.stringify(mistakes));
         }
 
         function submitAnswer() {
-            if (!selectedAnswer) { alert('请选择答案'); return; }
-            answered[currentQ] = selectedAnswer;
-            var isCorrect = selectedAnswer === correctAnswer;
-            document.querySelectorAll('.option').forEach(function(o) {
-                var letter = o.querySelector('.option-letter').textContent;
-                if (letter === correctAnswer) { o.classList.add('correct'); }
-                else if (letter === selectedAnswer && !isCorrect) { o.classList.add('wrong'); }
-            });
-            document.getElementById('submitBtn').style.display = 'none';
-            document.getElementById('nextBtn').style.display = 'block';
-            document.getElementById('analysisPanel').classList.add('show');
-            updateCard();
-            updateProgress();
+            saveCurrentAnswer();
+
+            if (mode === 'exam' || mode === 'mistake-exam') {
+                if (currentQ >= questions.length - 1) {
+                    showConfirm();
+                } else {
+                    nextQuestion();
+                }
+                return;
+            }
+
+            if (!answered[currentQ]) { alert('请选择答案'); return; }
+
+            totalAnswered++;
+            localStorage.setItem('quiz_total_answered', totalAnswered.toString());
+
+            var q = questions[currentQ];
+            if (answered[currentQ] !== q.correct) {
+                recordMistake(q, answered[currentQ]);
+            } else {
+                recordCorrect(q);
+            }
+
+            renderQuestion();
         }
 
         function nextQuestion() {
-            if (currentQ >= totalQ) { window.location.href = 'result.html'; return; }
-            currentQ++;
-            resetQuestion();
+            saveCurrentAnswer();
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                renderQuestion();
+            }
         }
 
         function prevQuestion() {
-            if (currentQ <= 1) return;
-            currentQ--;
-            resetQuestion();
-        }
-
-        function resetQuestion() {
-            selectedAnswer = answered[currentQ] || '';
-            document.getElementById('qNum').textContent = currentQ;
-            document.querySelectorAll('.option').forEach(function(o) {
-                o.classList.remove('selected', 'correct', 'wrong');
-            });
-            if (answered[currentQ]) {
-                var letter = answered[currentQ];
-                document.querySelectorAll('.option').forEach(function(o) {
-                    var l = o.querySelector('.option-letter').textContent;
-                    if (l === correctAnswer) o.classList.add('correct');
-                    else if (l === letter && letter !== correctAnswer) o.classList.add('wrong');
-                    else if (l === letter) o.classList.add('selected');
-                });
-                document.getElementById('submitBtn').style.display = 'none';
-                document.getElementById('nextBtn').style.display = 'block';
-                document.getElementById('analysisPanel').classList.add('show');
-            } else {
-                document.getElementById('submitBtn').style.display = 'block';
-                document.getElementById('submitBtn').textContent = '提交';
-                document.getElementById('nextBtn').style.display = 'none';
-                document.getElementById('analysisPanel').classList.remove('show');
+            if (currentQ > 0) {
+                currentQ--;
+                renderQuestion();
             }
-            updateCard();
-            updateProgress();
         }
 
-        function updateCard() {
-            document.querySelectorAll('#cardNumbers .card-num').forEach(function(n, i) {
-                var num = i + 1;
-                n.classList.remove('answered', 'current', 'wrong-answer', 'correct-answer');
-                if (num === currentQ) n.classList.add('current');
-                if (answered[num]) {
-                    n.classList.add('answered');
-                    n.classList.add(answered[num] === correctAnswer ? 'correct-answer' : 'wrong-answer');
+        function renderCard() {
+            var html = '';
+            for (var i = 0; i < questions.length; i++) {
+                var classes = 'card-num';
+                if (i === currentQ) classes += ' current';
+                if (answered[i]) {
+                    if (showAnalysisOnAnswer) {
+                        classes += answered[i] === questions[i].correct ? ' correct-answer' : ' wrong-answer';
+                    } else {
+                        classes += ' answered';
+                    }
                 }
-            });
+                html += '<div class="' + classes + '" onclick="jumpTo(' + i + ')">' + (i + 1) + '</div>';
+            }
+            document.getElementById('cardNumbers').innerHTML = html;
         }
+
+        function jumpTo(idx) {
+            currentQ = idx;
+            renderQuestion();
+        }
+
+        function updateCard() { renderCard(); }
 
         function updateProgress() {
             var count = Object.keys(answered).length;
-            document.getElementById('progressFill').style.width = (count / totalQ * 100) + '%';
+            document.getElementById('progressFill').style.width = (count / questions.length * 100) + '%';
         }
 
         function toggleCard() {
@@ -360,9 +520,109 @@
             }
         }
 
-        function toggleFav(el) {
-            if (el.textContent === '收藏') { el.textContent = '已收藏'; el.style.background = '#EBF4FF'; el.style.color = '#2F8CFF'; }
-            else { el.textContent = '收藏'; el.style.background = '#FFF8ED'; el.style.color = '#C8802C'; }
+        function toggleFav() {
+            var q = questions[currentQ];
+            var idx = -1;
+            for (var i = 0; i < favorites.length; i++) {
+                if (favorites[i].questionId === q.id) { idx = i; break; }
+            }
+            if (idx >= 0) {
+                favorites.splice(idx, 1);
+            } else {
+                favorites.push({
+                    questionId: q.id,
+                    type: q.type,
+                    question: q.question,
+                    date: new Date().toLocaleDateString()
+                });
+            }
+            localStorage.setItem('quiz_favorites', JSON.stringify(favorites));
+            updateFavBtn();
+        }
+
+        function updateFavBtn() {
+            if (questions.length === 0) return;
+            var q = questions[currentQ];
+            var isFav = false;
+            for (var i = 0; i < favorites.length; i++) {
+                if (favorites[i].questionId === q.id) { isFav = true; break; }
+            }
+            var btn = document.getElementById('favBtn');
+            if (isFav) {
+                btn.textContent = '已收藏';
+                btn.classList.add('is-fav');
+            } else {
+                btn.textContent = '收藏';
+                btn.classList.remove('is-fav');
+            }
+        }
+
+        function goBack() {
+            var isExam = mode === 'exam' || mode === 'mistake-exam';
+            if (isExam && Object.keys(answered).length > 0 && !confirm('确定要退出考试吗？答题记录将不会保存。')) return;
+            if (mode === 'exam') window.location.href = 'exam.html';
+            else if (mode === 'mistake-exam' || mode === 'mistake-practice' || mode === 'review') window.location.href = 'mistakes.html';
+            else if (mode === 'fav-practice') window.location.href = 'favorites.html';
+            else window.location.href = 'index.html';
+        }
+
+        function startExamTimer() {
+            examTimer = setInterval(function() {
+                examTimeLeft--;
+                if (examTimeLeft <= 0) {
+                    clearInterval(examTimer);
+                    alert('考试时间到，自动交卷！');
+                    submitExam();
+                    return;
+                }
+                var el = document.getElementById('examTimer');
+                if (el) el.textContent = formatTime(examTimeLeft);
+            }, 1000);
+        }
+
+        function showConfirm() {
+            var unanswered = questions.length - Object.keys(answered).length;
+            document.getElementById('confirmMsg').textContent =
+                unanswered > 0 ? '你还有 ' + unanswered + ' 道题未作答，确认要交卷吗？' : '确认交卷？';
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        function confirmSubmit() {
+            closeConfirm();
+            submitExam();
+        }
+
+        function submitExam() {
+            clearInterval(examTimer);
+
+            var correct = 0;
+            var wrong = 0;
+            for (var i = 0; i < questions.length; i++) {
+                totalAnswered++;
+                var q = questions[i];
+                if (answered[i] === q.correct) {
+                    correct++;
+                    recordCorrect(q);
+                } else {
+                    wrong++;
+                    if (answered[i]) recordMistake(q, answered[i] || '未作答');
+                }
+            }
+            localStorage.setItem('quiz_total_answered', totalAnswered.toString());
+
+            var score = (correct / questions.length * 100).toFixed(1);
+            var passed = parseFloat(score) >= 60;
+
+            localStorage.setItem('quiz_last_result', JSON.stringify({
+                score: score, correct: correct, wrong: wrong, total: questions.length,
+                passed: passed, time: '40:00', answered: JSON.parse(JSON.stringify(answered)), questions: questions
+            }));
+
+            window.location.href = 'result.html?mode=exam';
         }
     </script>
 </body>

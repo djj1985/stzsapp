@@ -327,12 +327,11 @@
         var bank = JSON.parse(localStorage.getItem('quiz_bank') || 'null');
         if (!user) {
             window.location.href = 'login.html';
+        } else if (!bank) {
+            window.location.href = 'banks.html';
         } else {
             document.getElementById('displayName').textContent = user.username;
-            var timeStr = '登录时间：' + user.loginTime;
-            if (bank) {
-                timeStr += ' · ' + bank.name + ' (' + bank.count + '题)';
-            }
+            var timeStr = '登录时间：' + user.loginTime + ' · ' + bank.name + ' (' + bank.count + '题)';
             document.getElementById('displayTime').textContent = timeStr;
         }
         function handleLogout() {

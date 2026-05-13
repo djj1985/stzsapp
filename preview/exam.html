@@ -238,7 +238,7 @@
         <div class="settings">
             <div class="setting-item">
                 <div class="setting-label">考试时长</div>
-                <div class="setting-value">40分钟 <span class="arrow">></span></div>
+                <div class="setting-value"><input class="setting-input" id="examTimeInput" type="number" value="40" min="1" max="120"> 分钟</div>
             </div>
             <div class="setting-item">
                 <div class="setting-label">及格分</div>
@@ -282,7 +282,8 @@
 
     <script>
         function startExam() {
-            alert('开始考试！');
+            var time = document.getElementById('examTimeInput').value || 40;
+            window.location.href = 'answer.html?mode=exam&time=' + time;
         }
     </script>
 </body>

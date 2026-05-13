@@ -70,6 +70,13 @@
         .fav-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #999; }
         .fav-meta span { display: flex; align-items: center; gap: 2px; }
 
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
         .content { padding-bottom: 20px; }
     </style>
 </head>
@@ -80,101 +87,115 @@
         </div>
         <div class="nav-title">我的收藏</div>
         <div class="nav-right">
-            <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="cursor:pointer" onclick="clearFavorites()">
+                <path d="M3 6h18M8 6V4h8v2M5 6v14a2 2 0 002 2h10a2 2 0 002-2V6"/>
+            </svg>
         </div>
     </div>
 
     <div class="stats-bar">
         <div class="stat-item">
-            <div class="stat-num">12<span class="unit">题</span></div>
+            <div class="stat-num" id="totalCount">0<span class="unit">题</span></div>
             <div class="stat-label">全部收藏</div>
         </div>
         <div class="stat-item">
-            <div class="stat-num">5<span class="unit">题</span></div>
+            <div class="stat-num" id="monthCount">0<span class="unit">题</span></div>
             <div class="stat-label">本月收藏</div>
         </div>
-        <div class="stat-item">
-            <div class="stat-num">8<span class="unit">题</span></div>
-            <div class="stat-label">已掌握</div>
+        <div class="stat-item" onclick="doFavPractice()">
+            <div class="stat-num" id="practiceCount">0<span class="unit">题</span></div>
+            <div class="stat-label">收藏练习 ›</div>
         </div>
     </div>
 
     <div class="filter-tabs">
-        <button class="filter-tab active">全部</button>
-        <button class="filter-tab">单选题</button>
-        <button class="filter-tab">多选题</button>
-        <button class="filter-tab">判断题</button>
+        <button class="filter-tab active" onclick="filterType(this, 'all')">全部</button>
+        <button class="filter-tab" onclick="filterType(this, '单选题')">单选题</button>
+        <button class="filter-tab" onclick="filterType(this, '多选题')">多选题</button>
+        <button class="filter-tab" onclick="filterType(this, '判断题')">判断题</button>
     </div>
 
-    <div class="fav-list">
-        <div class="fav-item" onclick="window.location.href='answer.html?id=1'">
-            <div class="fav-header">
-                <span class="fav-type">单选题</span>
-                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
-            </div>
-            <div class="fav-question">计算机网络中，TCP/IP协议族的传输层协议主要包括哪些？</div>
-            <div class="fav-meta">
-                <span>收藏于 2025-03-08</span>
-                <span>已练习 3 次</span>
-            </div>
-        </div>
-        <div class="fav-item" onclick="window.location.href='answer.html?id=2'">
-            <div class="fav-header">
-                <span class="fav-type">多选题</span>
-                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
-            </div>
-            <div class="fav-question">以下哪些属于面向对象编程的基本特征？（多选）</div>
-            <div class="fav-meta">
-                <span>收藏于 2025-03-07</span>
-                <span>已练习 1 次</span>
-            </div>
-        </div>
-        <div class="fav-item" onclick="window.location.href='answer.html?id=3'">
-            <div class="fav-header">
-                <span class="fav-type">判断题</span>
-                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
-            </div>
-            <div class="fav-question">HTTP协议是无状态的，即服务器不会记录客户端的请求状态。</div>
-            <div class="fav-meta">
-                <span>收藏于 2025-03-06</span>
-                <span>已练习 5 次</span>
-            </div>
-        </div>
-        <div class="fav-item" onclick="window.location.href='answer.html?id=4'">
-            <div class="fav-header">
-                <span class="fav-type">单选题</span>
-                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
-            </div>
-            <div class="fav-question">在数据库事务中，ACID特性中的"A"代表什么？</div>
-            <div class="fav-meta">
-                <span>收藏于 2025-03-05</span>
-                <span>已练习 2 次</span>
-            </div>
-        </div>
-        <div class="fav-item" onclick="window.location.href='answer.html?id=5'">
-            <div class="fav-header">
-                <span class="fav-type">单选题</span>
-                <span class="fav-action" onclick="event.stopPropagation();toggleFav(this)">取消收藏</span>
-            </div>
-            <div class="fav-question">以下哪种排序算法的平均时间复杂度为O(n log n)？</div>
-            <div class="fav-meta">
-                <span>收藏于 2025-03-04</span>
-                <span>已练习 4 次</span>
-            </div>
-        </div>
-    </div>
+    <div class="fav-list" id="favList"></div>
 
     <script>
-        document.querySelectorAll('.filter-tab').forEach(function(tab) {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
-                this.classList.add('active');
-            });
-        });
-        function toggleFav(el) {
-            el.textContent = el.textContent === '取消收藏' ? '已收藏' : '取消收藏';
-            el.style.color = el.textContent === '已收藏' ? '#2F8CFF' : '#999';
+        var favorites = JSON.parse(localStorage.getItem('quiz_favorites') || '[]');
+
+        (function init() {
+            var now = new Date();
+            var monthStr = (now.getMonth() + 1) + '/' + now.getFullYear();
+            var monthCount = 0;
+            for (var i = 0; i < favorites.length; i++) {
+                if (favorites[i].date.indexOf(monthStr) >= 0) monthCount++;
+            }
+
+            document.getElementById('totalCount').innerHTML = favorites.length + '<span class="unit">题</span>';
+            document.getElementById('monthCount').innerHTML = monthCount + '<span class="unit">题</span>';
+            document.getElementById('practiceCount').innerHTML = favorites.length + '<span class="unit">题</span>';
+
+            renderList(favorites);
+        })();
+
+        function renderList(items) {
+            var container = document.getElementById('favList');
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">⭐</div><div>暂无收藏题目</div></div>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < items.length; i++) {
+                var f = items[i];
+                html += '<div class="fav-item" data-type="' + f.type + '" onclick="window.location.href=\'answer.html?mode=review&id=' + f.questionId + '\'">';
+                html += '<div class="fav-header">';
+                html += '<span class="fav-type">' + f.type + '</span>';
+                html += '<span class="fav-action" onclick="event.stopPropagation();removeFav(' + f.questionId + ')">取消收藏</span>';
+                html += '</div>';
+                html += '<div class="fav-question">' + f.question + '</div>';
+                html += '<div class="fav-meta">';
+                html += '<span>收藏于 ' + f.date + '</span>';
+                html += '</div></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function filterType(el, type) {
+            document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            if (type === 'all') {
+                renderList(favorites);
+            } else {
+                var filtered = [];
+                for (var i = 0; i < favorites.length; i++) {
+                    if (favorites[i].type === type) filtered.push(favorites[i]);
+                }
+                renderList(filtered);
+            }
+        }
+
+        function removeFav(id) {
+            for (var i = favorites.length - 1; i >= 0; i--) {
+                if (favorites[i].questionId === id) { favorites.splice(i, 1); break; }
+            }
+            localStorage.setItem('quiz_favorites', JSON.stringify(favorites));
+            // Re-render
+            var activeTab = document.querySelector('.filter-tab.active');
+            var type = activeTab ? activeTab.textContent : '全部';
+            if (type === '全部') type = 'all';
+            filterType(activeTab, type);
+            document.getElementById('totalCount').innerHTML = favorites.length + '<span class="unit">题</span>';
+            document.getElementById('practiceCount').innerHTML = favorites.length + '<span class="unit">题</span>';
+        }
+
+        function clearFavorites() {
+            if (favorites.length === 0) return;
+            if (confirm('确定要清空所有收藏吗？')) {
+                localStorage.removeItem('quiz_favorites');
+                window.location.reload();
+            }
+        }
+
+        function doFavPractice() {
+            if (favorites.length === 0) { alert('暂无收藏'); return; }
+            window.location.href = 'answer.html?mode=fav-practice';
         }
     </script>
 </body>
