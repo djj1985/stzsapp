@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- 文档圆角矩形 -->
+    <path
+        android:pathData="M8,8 C6.9,8 6,8.9 6,10 L6,30 C6,31.1 6.9,32 8,32 L24,32 C25.1,32 26,31.1 26,30 L26,10 C26,8.9 25.1,8 24,8Z"
+        android:strokeWidth="2"
+        android:strokeColor="#333333"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M10,14 L18,14 M10,19 L16,19 M10,24 L14,24"
+        android:strokeWidth="1.5"
+        android:strokeColor="#333333"
+        android:strokeLineCap="round" />
+    <!-- 放大镜 -->
+    <path
+        android:pathData="M28,14 C23.6,14 20,17.6 20,22 C20,26.4 23.6,30 28,30 C32.4,30 36,26.4 36,22 C36,17.6 32.4,14 28,14Z"
+        android:strokeWidth="2"
+        android:strokeColor="#333333"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M34,28 L38,32"
+        android:strokeWidth="2.5"
+        android:strokeColor="#333333"
+        android:strokeLineCap="round" />
+</vector>

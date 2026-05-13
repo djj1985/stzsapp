@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- 卡片 -->
+    <path
+        android:pathData="M9,10 C7.9,10 7,10.9 7,12 L7,30 C7,31.1 7.9,32 9,32 L31,32 C32.1,32 33,31.1 33,30 L33,12 C33,10.9 32.1,10 31,10Z"
+        android:strokeWidth="2"
+        android:strokeColor="#333333"
+        android:fillColor="@android:color/transparent" />
+    <!-- 速字用线条模拟 -->
+    <path
+        android:pathData="M16,15 L24,15 M14,20 L26,20 M20,14 L20,26 M15,25 L25,25"
+        android:strokeWidth="1.5"
+        android:strokeColor="#333333"
+        android:strokeLineCap="round" />
+    <!-- 粉色条 -->
+    <path
+        android:pathData="M12,28 L28,28 L28,30 L12,30Z"
+        android:fillColor="#FF6B8A" />
+</vector>

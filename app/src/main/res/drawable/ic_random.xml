@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- 骰子圆角矩形 -->
+    <path
+        android:pathData="M12,8 L28,8 C30.2,8 32,9.8 32,12 L32,28 C32,30.2 30.2,32 28,32 L12,32 C9.8,32 8,30.2 8,28 L8,12 C8,9.8 9.8,8 12,8Z"
+        android:strokeWidth="2"
+        android:strokeColor="#333333"
+        android:fillColor="@android:color/transparent" />
+    <path
+        android:pathData="M13,13 A2,2 0 1,1 17,13 A2,2 0 1,1 13,13"
+        android:fillColor="#2F8CFF" />
+    <path
+        android:pathData="M23,13 A2,2 0 1,1 27,13 A2,2 0 1,1 23,13"
+        android:fillColor="#2F8CFF" />
+    <path
+        android:pathData="M18,18 A2,2 0 1,1 22,18 A2,2 0 1,1 18,18"
+        android:fillColor="#2F8CFF" />
+    <path
+        android:pathData="M13,23 A2,2 0 1,1 17,23 A2,2 0 1,1 13,23"
+        android:fillColor="#2F8CFF" />
+    <path
+        android:pathData="M23,23 A2,2 0 1,1 27,23 A2,2 0 1,1 23,23"
+        android:fillColor="#2F8CFF" />
+</vector>

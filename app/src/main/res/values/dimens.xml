@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_margin">16dp</dimen>
+    <dimen name="card_radius">14dp</dimen>
+    <dimen name="card_radius_large">16dp</dimen>
+    <dimen name="avatar_size">44dp</dimen>
+    <dimen name="icon_quick_size">36dp</dimen>
+    <dimen name="icon_card_size">40dp</dimen>
+    <dimen name="card_height">92dp</dimen>
+    <dimen name="quick_icon_spacing">8dp</dimen>
+    <dimen name="text_title_size">15sp</dimen>
+    <dimen name="text_desc_size">12sp</dimen>
+    <dimen name="text_quick_size">13sp</dimen>
+    <dimen name="text_account_size">16sp</dimen>
+    <dimen name="section_margin_top">20dp</dimen>
+    <dimen name="card_margin_half">6dp</dimen>
+    <dimen name="premium_border_width">1.5dp</dimen>
+    <dimen name="badge_padding_h">10dp</dimen>
+    <dimen name="badge_padding_v">4dp</dimen>
+</resources>
