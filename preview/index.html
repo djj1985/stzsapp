@@ -54,7 +54,7 @@
         }
         .logout-btn {
             font-size: 12px; color: #2F8CFF; border: 1px solid #2F8CFF;
-            padding: 4px 12px; border-radius: 20px; cursor: pointer; background: none; margin-left: auto;
+            padding: 4px 12px; border-radius: 20px; cursor: pointer; background: none;
         }
         .account-meta {
             display: flex;
@@ -158,7 +158,10 @@
                 <span id="displayTime">2025-03-10 17:11</span>
             </div>
         </div>
-        <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">退出</button>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-left:auto;">
+            <button class="logout-btn" onclick="window.location.href='banks.html'">切换题库</button>
+            <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">退出</button>
+        </div>
     </div>
 
     <div class="spacer-8"></div>
@@ -321,14 +324,20 @@
 
     <script>
         var user = JSON.parse(localStorage.getItem('quiz_user') || 'null');
+        var bank = JSON.parse(localStorage.getItem('quiz_bank') || 'null');
         if (!user) {
             window.location.href = 'login.html';
         } else {
             document.getElementById('displayName').textContent = user.username;
-            document.getElementById('displayTime').textContent = '登录时间：' + user.loginTime;
+            var timeStr = '登录时间：' + user.loginTime;
+            if (bank) {
+                timeStr += ' · ' + bank.name + ' (' + bank.count + '题)';
+            }
+            document.getElementById('displayTime').textContent = timeStr;
         }
         function handleLogout() {
             localStorage.removeItem('quiz_user');
+            localStorage.removeItem('quiz_bank');
             window.location.href = 'login.html';
         }
     </script>

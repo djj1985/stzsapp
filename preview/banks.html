@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的题库 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-title { font-size: 17px; font-weight: 600; flex: 1; text-align: center; }
+        .nav-action { font-size: 14px; color: #2F8CFF; cursor: pointer; }
+
+        .search-bar {
+            background: #fff;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #F5F5F5;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .filter-tabs {
+            display: flex;
+            padding: 12px 16px;
+            gap: 8px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            overflow-x: auto;
+        }
+        .filter-tab {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            background: #F5F5F5;
+            cursor: pointer;
+            border: none;
+            white-space: nowrap;
+        }
+        .filter-tab.active { background: #2F8CFF; color: #fff; }
+
+        .bank-list { padding: 8px 0; }
+        .bank-item {
+            background: #fff;
+            margin: 0 16px 8px;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .bank-item:active { background: #f9f9f9; }
+        .bank-cover {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .bank-cover.blue { background: #EBF4FF; }
+        .bank-cover.green { background: #F0FFF4; }
+        .bank-cover.orange { background: #FFF8ED; }
+        .bank-cover.purple { background: #F5F0FF; }
+        .bank-cover.red { background: #FFF0ED; }
+        .bank-cover.teal { background: #E8FFFE; }
+        .bank-info { flex: 1; min-width: 0; }
+        .bank-name { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 6px; }
+        .bank-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #999; }
+        .bank-meta span { display: flex; align-items: center; gap: 2px; }
+        .bank-arrow { color: #ccc; font-size: 16px; margin-top: 8px; flex-shrink: 0; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-action" onclick="handleLogout()">退出</div>
+        <div class="nav-title">我的题库</div>
+        <div class="nav-action" onclick="window.location.href='add-bank.html'">添加</div>
+    </div>
+
+    <div class="search-bar">
+        <input class="search-input" type="text" placeholder="搜索题库名称" id="searchInput" oninput="filterBanks()">
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterCategory(this, 'all')">全部</button>
+        <button class="filter-tab" onclick="filterCategory(this, 'it')">IT认证</button>
+        <button class="filter-tab" onclick="filterCategory(this, 'language')">语言学习</button>
+        <button class="filter-tab" onclick="filterCategory(this, 'exam')">职业考试</button>
+        <button class="filter-tab" onclick="filterCategory(this, 'school')">校园考试</button>
+    </div>
+
+    <div class="bank-list" id="bankList">
+        <div class="bank-item" data-cat="it" onclick="selectBank('计算机网络基础', 400)">
+            <div class="bank-cover blue">🌐</div>
+            <div class="bank-info">
+                <div class="bank-name">计算机网络基础</div>
+                <div class="bank-meta">
+                    <span>📝 400 题</span>
+                    <span>📊 正确率 92%</span>
+                    <span>🕐 上次练习 2天前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+
+        <div class="bank-item" data-cat="it" onclick="selectBank('Java程序设计', 350)">
+            <div class="bank-cover green">☕</div>
+            <div class="bank-info">
+                <div class="bank-name">Java程序设计</div>
+                <div class="bank-meta">
+                    <span>📝 350 题</span>
+                    <span>📊 正确率 88%</span>
+                    <span>🕐 上次练习 5天前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+
+        <div class="bank-item" data-cat="exam" onclick="selectBank('软考中级 - 软件设计师', 500)">
+            <div class="bank-cover orange">📋</div>
+            <div class="bank-info">
+                <div class="bank-name">软考中级 - 软件设计师</div>
+                <div class="bank-meta">
+                    <span>📝 500 题</span>
+                    <span>📊 正确率 75%</span>
+                    <span>🕐 上次练习 1周前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+
+        <div class="bank-item" data-cat="language" onclick="selectBank('英语四级词汇', 200)">
+            <div class="bank-cover purple">📖</div>
+            <div class="bank-info">
+                <div class="bank-name">英语四级词汇</div>
+                <div class="bank-meta">
+                    <span>📝 200 题</span>
+                    <span>📊 正确率 65%</span>
+                    <span>🕐 上次练习 3天前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+
+        <div class="bank-item" data-cat="school" onclick="selectBank('高等数学（上）', 280)">
+            <div class="bank-cover red">📐</div>
+            <div class="bank-info">
+                <div class="bank-name">高等数学（上）</div>
+                <div class="bank-meta">
+                    <span>📝 280 题</span>
+                    <span>📊 正确率 70%</span>
+                    <span>🕐 上次练习 4天前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+
+        <div class="bank-item" data-cat="it" onclick="selectBank('数据库原理与应用', 320)">
+            <div class="bank-cover teal">🗄️</div>
+            <div class="bank-info">
+                <div class="bank-name">数据库原理与应用</div>
+                <div class="bank-meta">
+                    <span>📝 320 题</span>
+                    <span>📊 正确率 82%</span>
+                    <span>🕐 上次练习 1天前</span>
+                </div>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+    </div>
+
+    <script>
+        function selectBank(name, count) {
+            localStorage.setItem('quiz_bank', JSON.stringify({ name: name, count: count }));
+            window.location.href = 'index.html';
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('quiz_user');
+            localStorage.removeItem('quiz_bank');
+            window.location.href = 'login.html';
+        }
+
+        function filterCategory(el, cat) {
+            document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            document.querySelectorAll('.bank-item').forEach(function(item) {
+                if (cat === 'all' || item.dataset.cat === cat) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function filterBanks() {
+            var keyword = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.bank-item').forEach(function(item) {
+                var name = item.querySelector('.bank-name').textContent.toLowerCase();
+                item.style.display = name.indexOf(keyword) >= 0 ? 'flex' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
