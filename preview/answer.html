@@ -215,9 +215,40 @@
             var params = new URLSearchParams(window.location.search);
             mode = params.get('mode') || 'practice';
             var reviewId = params.get('id');
+            var bankParam = params.get('bank');
             var examTime = parseInt(params.get('time')) || 40;
 
-            if (mode === 'exam') {
+            // Check if loading from imported bank
+            var bankQuestions = null;
+            if (bankParam) {
+                var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                for (var bi = 0; bi < banks.length; bi++) {
+                    if (banks[bi].id === bankParam) {
+                        bankQuestions = banks[bi].questions;
+                        document.getElementById('pageTitle').textContent = banks[bi].name;
+                        break;
+                    }
+                }
+                // Fallback: check quiz_current_bank
+                if (!bankQuestions) {
+                    var currentBank = JSON.parse(localStorage.getItem('quiz_current_bank') || 'null');
+                    if (currentBank && currentBank.id === bankParam) {
+                        bankQuestions = currentBank.questions;
+                        document.getElementById('pageTitle').textContent = currentBank.name;
+                    }
+                }
+            }
+
+            if (bankQuestions && bankQuestions.length > 0) {
+                // Use imported bank questions
+                allQuestions = bankQuestions;
+                if (mode === 'random') {
+                    questions = allQuestions.slice();
+                    shuffleArray(questions);
+                } else {
+                    questions = allQuestions.slice();
+                }
+            } else if (mode === 'exam') {
                 questions = allQuestions.slice();
                 shuffleArray(questions);
                 document.getElementById('pageTitle').textContent = '模拟考试';

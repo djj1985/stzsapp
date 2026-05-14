@@ -281,9 +281,27 @@
     </div>
 
     <script>
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            var bankId = params.get('bank');
+            if (bankId) {
+                var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                for (var i = 0; i < banks.length; i++) {
+                    if (banks[i].id === bankId) {
+                        document.querySelector('.nav-title').textContent = '模拟考试 - ' + banks[i].name;
+                        break;
+                    }
+                }
+            }
+        })();
+
         function startExam() {
+            var params = new URLSearchParams(window.location.search);
+            var bankId = params.get('bank');
             var time = document.getElementById('examTimeInput').value || 40;
-            window.location.href = 'answer.html?mode=exam&time=' + time;
+            var url = 'answer.html?mode=exam&time=' + time;
+            if (bankId) url += '&bank=' + bankId;
+            window.location.href = url;
         }
     </script>
 </body>

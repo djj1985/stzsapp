@@ -202,10 +202,10 @@
     <div class="spacer-8"></div>
 
     <div class="card-row">
-        <div class="card" style="cursor:pointer" onclick="window.location.href='answer.html?mode=sequential'">
+        <div class="card" style="cursor:pointer" onclick="goPractice('sequential')">
             <div class="card-text">
                 <div class="card-title">顺序练习</div>
-                <div class="card-desc">1/400</div>
+                <div class="card-desc" id="sequentialDesc">1/400</div>
             </div>
             <svg viewBox="0 0 40 40">
                 <path d="M10,8 L30,8 M10,16 L30,16 M10,24 L30,24" stroke="#333" stroke-width="2" stroke-linecap="round"/>
@@ -215,7 +215,7 @@
                 <path d="M14,28 L20,34 L8,34Z" fill="#2F8CFF"/>
             </svg>
         </div>
-        <div class="card" style="cursor:pointer" onclick="window.location.href='answer.html?mode=random'">
+        <div class="card" style="cursor:pointer" onclick="goPractice('random')">
             <div class="card-text">
                 <div class="card-title">随机练习</div>
                 <div class="card-desc">自定义设置练习量</div>
@@ -333,11 +333,28 @@
             document.getElementById('displayName').textContent = user.username;
             var timeStr = '登录时间：' + user.loginTime + ' · ' + bank.name + ' (' + bank.count + '题)';
             document.getElementById('displayTime').textContent = timeStr;
+
+            // If imported bank, update question count display
+            if (bank.id) {
+                var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                for (var i = 0; i < banks.length; i++) {
+                    if (banks[i].id === bank.id) {
+                        document.getElementById('displayTime').textContent =
+                            '登录时间：' + user.loginTime + ' · ' + bank.name + ' (' + banks[i].questions.length + '题)';
+                        break;
+                    }
+                }
+            }
         }
         function handleLogout() {
             localStorage.removeItem('quiz_user');
             localStorage.removeItem('quiz_bank');
             window.location.href = 'login.html';
+        }
+        function goPractice(mode) {
+            var url = 'answer.html?mode=' + mode;
+            if (bank && bank.id) url += '&bank=' + bank.id;
+            window.location.href = url;
         }
     </script>
 </body>
