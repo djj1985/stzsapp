@@ -98,7 +98,22 @@
         <div style="color:#ccc">›</div>
     </div>
 
-    <div class="bank-list" id="bankList"></div>
+    <div class="bank-list" id="bankList">
+        <div class="bank-item" data-id="test-bank" onclick="selectBankById('test-bank')">
+            <div class="bank-cover blue">📝</div>
+            <div class="bank-info">
+                <div class="bank-name">测试</div>
+                <div class="bank-meta">
+                    <span>📝 15 题</span>
+                    <span>📂 题库</span>
+                </div>
+            </div>
+            <div class="bank-actions">
+                <button class="bank-action-btn" onclick="event.stopPropagation();selectBankById('test-bank')">进入题库</button>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+    </div>
 
     <script>
         window.addEventListener('pageshow', function(e) {
@@ -150,6 +165,11 @@
         }
 
         function selectBankById(id) {
+            if (id === 'test-bank') {
+                localStorage.setItem('quiz_bank', JSON.stringify({ name: '测试', count: 15, id: 'test-bank' }));
+                window.location.href = 'index.html';
+                return;
+            }
             var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
             for (var i = 0; i < banks.length; i++) {
                 if (banks[i].id === id) {
