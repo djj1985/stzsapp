@@ -448,7 +448,7 @@
                 reader.readAsText(f);
             } else if (ext === 'pdf') {
                 parsePDF(f, callback);
-            } else             if (ext === 'doc' || ext === 'docx') {
+            } else if (ext === 'doc' || ext === 'docx') {
                 parseDOCX(f, callback, ext === 'doc');
             } else if (ext === 'xls' || ext === 'xlsx') {
                 parseXLSX(f, callback);
@@ -869,9 +869,12 @@
             if (isJudge) return '判断题';
             if (text.indexOf('判断') >= 0) return '判断题';
             if (!options || Object.keys(options).length === 0) {
-                if (text.indexOf('？') === -1 && text.indexOf('?') === -1) return '判断题';
+                // 有空的括号对（ ）/ ( ) 的陈述句 → 判断题
+                if (/[（(]\s*[）)]/.test(text)) return '判断题';
                 return '未知';
             }
+            return '单选题';
+        }
             return '单选题';
         }
 
