@@ -541,33 +541,34 @@
                 var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
                 for (var i = 0; i < rows.length; i++) {
                     var row = rows[i];
-                    if (row.length < 3) continue;
+                    if (row.length < 2) continue;
+                    var qText = row[0] ? String(row[0]) : '';
+                    if (!qText) continue;
+                    
                     var q = {
                         id: Date.now() + Math.random(),
-                        type: detectType(row[0]),
-                        question: row[0] ? String(row[0]).replace(/^(单选题|多选题|判断题|[一二三四五六七八九十]+[、.]\s*)/, '') : '',
+                        type: detectType(qText, {}),
+                        question: qText.replace(/^(单选题|多选题|判断题|[一二三四五六七八九十]+[、.]\s*)/, ''),
                         options: {},
                         correct: '',
                         analysis: ''
                     };
-                    // Try to map columns
                     var optionLetters = ['A','B','C','D','E','F'];
                     for (var j = 1; j < row.length; j++) {
                         if (!row[j]) continue;
                         var cell = String(row[j]);
-                        // Check if cell starts with A. B. C. etc or if column header is A B C
-                        var val = cell.replace(/^[A-Ea-e][.、:\s]*/, '');
                         if (j <= 5 && optionLetters[j-1]) {
+                            var val = cell.replace(/^[A-Ea-e][.、:\s]*/, '');
                             q.options[optionLetters[j-1]] = val;
-                        } else {
-                            if (cell.match(/^[答案|正确答案|答案]/)) {
-                                q.correct = cell.replace(/^[答案|正确答案|答案][:=\s]*/, '');
-                            } else if (cell.match(/^[解析|答案解析]/)) {
-                                q.analysis = cell.replace(/^[解析|答案解析][:=\s]*/, '');
-                            }
                         }
+                        var ansCell = cell.match(/^(?:答案|正确答案)\s*[:：=\s]*([A-D√×]+)/i);
+                        if (ansCell) {
+                            q.correct = normalizeAnswer(ansCell[1]);
+                        }
+                        var anaCell = cell.match(/^(?:解析|答案解析)\s*[:：=\s]*(.*)/);
+                        if (anaCell) q.analysis = anaCell[1];
                     }
-                    if (q.question && Object.keys(q.options).length > 0) {
+                    if (q.question && (Object.keys(q.options).length > 0 || q.type === '判断题')) {
                         questions.push(q);
                     }
                 }
@@ -627,106 +628,238 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // Question extraction engine
+        // Question extraction engine - supports multiple formats
         function extractQuestions(text) {
             var questions = [];
-            var lines = text.split('\n');
-            var currentQ = null;
-            var currentOption = null;
-            var inOptions = false;
-            var inAnalysis = false;
+            var questionMap = {};
+            text = text.replace(/\r\n/g, '\n').replace(/\t/g, ' ');
 
-            function pushQuestion() {
-                if (currentQ && currentQ.question && Object.keys(currentQ.options).length > 0) {
-                    if (!currentQ.type) currentQ.type = detectType(currentQ.question);
-                    questions.push(currentQ);
-                }
-            }
+            // Step 1: Split into numbered blocks
+            var blocks = [];
+            var lines = text.split('\n');
+            var currentBlock = null;
 
             for (var i = 0; i < lines.length; i++) {
-                var line = lines[i].replace(/\s+/g, ' ').trim();
+                var line = lines[i].trim();
                 if (!line) continue;
 
-                // Detect question number pattern
-                var qMatch = line.match(/^(\d+)[.、\s]\s*(.*)/);
-                var typeMatch = line.match(/^(单选题|多选题|判断题)[\s：:]*(.*)/);
+                // Skip table rows, page headers, separators
+                if (line.indexOf('|') === 0) continue;
+                if (/^-[-○]+$/.test(line)) continue;
+                if (/^第[一二三四五六七八九十]+[题部分章]/.test(line)) continue;
+                if (/^[一二三四五六七八九十]+[、.]\s*[填空选择判断问答综合]/.test(line)) continue;
+                if (/^---/.test(line)) continue;
+                if (/^考试日期|^姓名|^单位|^职名/.test(line)) continue;
 
-                if (typeMatch) {
-                    pushQuestion();
-                    currentQ = {
-                        id: Date.now() + Math.random(),
-                        type: typeMatch[1],
-                        question: typeMatch[2] || '',
-                        options: {},
-                        correct: '',
-                        analysis: ''
-                    };
-                    inOptions = true;
-                    inAnalysis = false;
-                    continue;
+                // Extract answer from leading parens: （B）1.题目 or （×）4.题目
+                var leadingAns = '';
+                var cleanLine = line;
+                var leadingParenMatch = line.match(/^[（(]([A-Da-d√× ×]*)[）)]\s*/);
+                if (leadingParenMatch) {
+                    leadingAns = leadingParenMatch[1].replace(/\s/g, '').toUpperCase();
+                    cleanLine = line.substring(leadingParenMatch[0].length);
                 }
+
+                // Match number + separator + content
+                var qMatch = cleanLine.match(/^(\d+)[.、]\s*(.*)/);
 
                 if (qMatch) {
-                    var questionBody = qMatch[2];
-                    // Check if this line also has answer info
-                    var ansMatch = questionBody.match(/^(.*?)[（(](?:答案?[:：=\s]*)([A-D]+)[）)](.*)/);
-
-                    pushQuestion();
-                    currentQ = {
-                        id: Date.now() + Math.random(),
-                        type: detectType(questionBody),
-                        question: ansMatch ? ansMatch[1] + ansMatch[3] : questionBody,
-                        options: {},
-                        correct: ansMatch ? ansMatch[2] : '',
-                        analysis: ''
+                    if (currentBlock) blocks.push(currentBlock);
+                    currentBlock = {
+                        number: parseInt(qMatch[1]),
+                        answerPrefix: leadingAns,
+                        content: qMatch[2] || '',
+                        isJudge: leadingParenMatch !== null
                     };
-                    inOptions = true;
-                    inAnalysis = false;
-                    continue;
+                } else if (currentBlock) {
+                    currentBlock.content += '\n' + line;
                 }
+            }
+            if (currentBlock) blocks.push(currentBlock);
 
-                // Detect option pattern: A. xxx or A、xxx or A xxx
-                var optMatch = line.match(/^([A-D])[.、:\s]\s*(.*)/);
-                if (optMatch && currentQ && inOptions) {
-                    currentQ.options[optMatch[1]] = optMatch[2];
-                    continue;
-                }
+            // Step 2: Process each block
+            for (var bi = 0; bi < blocks.length; bi++) {
+                var block = blocks[bi];
+                var result = parseBlock(block.content, block.answerPrefix, block.isJudge);
 
-                // Detect answer
-                var ansLine = line.match(/^[答案正确答案答案][:=\s]*([A-D]+)/);
-                if (ansLine && currentQ) {
-                    currentQ.correct = ansLine[1];
-                    continue;
-                }
+                if (result && result.question && result.question.length >= 3 && result.type !== '未知') {
+                    var normBody = result.question.replace(/[（(][ ）]*[）)]/g, '')
+                                                  .replace(/\s+/g, ' ')
+                                                  .substring(0, 60);
 
-                // Detect analysis
-                var analysisMatch = line.match(/^[解析答案解析][:=\s]*(.*)/);
-                if (analysisMatch && currentQ) {
-                    currentQ.analysis = analysisMatch[1];
-                    inAnalysis = true;
-                    continue;
-                }
-
-                // If in analysis mode, append to analysis
-                if (inAnalysis && currentQ) {
-                    currentQ.analysis += ' ' + line;
-                    continue;
-                }
-
-                // If we have a question but no options yet, append to question text
-                if (currentQ && !inOptions) {
-                    currentQ.question += ' ' + line;
+                    if (questionMap[normBody]) {
+                        var existing = questionMap[normBody];
+                        if (result.correct && !existing.correct) existing.correct = result.correct;
+                        if (Object.keys(result.options).length > Object.keys(existing.options).length) {
+                            existing.options = result.options;
+                        }
+                        if (result.question.length > existing.question.length) existing.question = result.question;
+                    } else {
+                        questionMap[normBody] = {
+                            id: Date.now() + Math.random() + bi,
+                            type: result.type,
+                            question: result.question,
+                            options: result.options,
+                            correct: result.correct,
+                            analysis: result.analysis || ''
+                        };
+                    }
                 }
             }
 
-            pushQuestion();
+            // Convert map to array
+            for (var key in questionMap) {
+                var q = questionMap[key];
+                if ((q.type === '单选题' || q.type === '多选题') && Object.keys(q.options).length > 0) {
+                    questions.push(q);
+                } else if (q.type === '判断题') {
+                    questions.push(q);
+                }
+            }
+
             return questions;
         }
 
-        function detectType(text) {
-            if (!text) return '单选题';
-            if (text.indexOf('多选') >= 0 || text.indexOf('哪些') >= 0 || text.indexOf('至少') >= 0) return '多选题';
-            if (text.indexOf('判断') >= 0 || text.indexOf('正确') >= 0 || text.indexOf('错误') >= 0) return '判断题';
+        function parseBlock(raw, answerPrefix, isJudge) {
+            var lines = raw.split('\n');
+            var question = '';
+            var options = {};
+            var answer = (answerPrefix || '').replace(/^[\s（()]+$/, '');
+            var analysis = '';
+
+            var firstLine = lines[0] ? lines[0].trim() : '';
+            var inlineOptCount = countInlineOptions(firstLine);
+
+            if (inlineOptCount >= 2) {
+                // Inline format: options on same line as question
+                var parsed = parseInlineOptions(firstLine, answerPrefix);
+                question = parsed.body;
+                options = parsed.options;
+                answer = parsed.answer;
+
+                for (var i = 1; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    var m = line.match(/^答案\s*[:：=\s]\s*([A-D√×]+)/);
+                    if (m && !answer) answer = normalizeAnswer(m[1]);
+                    var am = line.match(/^解析\s*[:：=\s]\s*(.*)/);
+                    if (am) analysis = am[1].trim();
+                }
+            } else {
+                // Multi-line format: options on separate lines
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    if (/^答案\s*$/.test(line)) continue;
+
+                    var optMatch = line.match(/^([A-F])[.、]\s*(.*)/);
+                    if (optMatch) {
+                        options[optMatch[1]] = optMatch[2].trim();
+                        continue;
+                    }
+
+                    var ansMatch = line.match(/^(?:答案|正确答案)\s*[:：=\s]\s*([A-D√×]+)/);
+                    if (ansMatch) {
+                        if (!answer) answer = normalizeAnswer(ansMatch[1]);
+                        continue;
+                    }
+
+                    var analysisMatch = line.match(/^(?:解析|答案解析)\s*[:：=\s]\s*(.*)/);
+                    if (analysisMatch) {
+                        analysis = analysisMatch[1].trim();
+                        continue;
+                    }
+
+                    question += (question ? ' ' : '') + line;
+                }
+            }
+
+            // Extract answer from parentheses in question body if not found yet
+            if (!answer) {
+                var parensMatch = question.match(/[（(]([A-Da-d√× ×]+)[）)]/);
+                if (parensMatch) {
+                    answer = normalizeAnswer(parensMatch[1].replace(/\s/g, ''));
+                    question = question.replace(/[（(][A-Da-d√× ×]+[）)]/g, '（ ）');
+                }
+            }
+
+            question = question.replace(/\s+/g, ' ').trim();
+            var type = detectType(question, options, isJudge);
+
+            return {
+                question: question,
+                options: options,
+                correct: answer,
+                type: type,
+                analysis: analysis
+            };
+        }
+
+        function countInlineOptions(line) {
+            var count = 0;
+            for (var i = 0; i < line.length; i++) {
+                if (/[A-F]/.test(line[i]) && i + 1 < line.length) {
+                    if ('.、:：'.indexOf(line[i + 1]) >= 0) count++;
+                }
+            }
+            return count;
+        }
+
+        function parseInlineOptions(line, answerPrefix) {
+            var options = {};
+            var optionPositions = [];
+
+            for (var i = 0; i < line.length; i++) {
+                if (/[A-F]/.test(line[i]) && i + 1 < line.length) {
+                    if ('.、:：'.indexOf(line[i + 1]) >= 0) {
+                        optionPositions.push({ index: i, letter: line[i] });
+                    }
+                }
+            }
+
+            if (optionPositions.length === 0) {
+                return { body: line, options: {}, answer: answerPrefix || '' };
+            }
+
+            var body = line.substring(0, optionPositions[0].index).trim();
+
+            for (var i = 0; i < optionPositions.length; i++) {
+                var pos = optionPositions[i];
+                var start = pos.index + 2;
+                var end = (i + 1 < optionPositions.length) ? optionPositions[i + 1].index : line.length;
+                var optText = line.substring(start, end).trim();
+                if (optText.length > 0) options[pos.letter] = optText;
+            }
+
+            var answer = answerPrefix || '';
+            var parensMatch = body.match(/[（(]([A-Da-d√× ×]+)[）)]/);
+            if (parensMatch && !answer) {
+                answer = normalizeAnswer(parensMatch[1].replace(/\s/g, ''));
+                body = body.replace(/[（(][A-Da-d√× ×]+[）)]/g, '（ ）');
+            }
+
+            body = body.replace(/\s+/g, ' ').trim();
+            return { body: body, options: options, answer: answer };
+        }
+
+        function normalizeAnswer(ans) {
+            if (!ans) return '';
+            ans = ans.toUpperCase().trim();
+            if (ans === '√' || ans === '正确' || ans === '对' || ans === 'T') return 'A';
+            if (ans === '×' || ans === '错' || ans === '错误' || ans === 'F') return 'B';
+            return ans;
+        }
+
+        function detectType(text, options, isJudge) {
+            if (!text) return '未知';
+            if (text.indexOf('多选') >= 0) return '多选题';
+            if (text.indexOf('哪些') >= 0 || text.indexOf('至少') >= 0) return '多选题';
+            if (isJudge) return '判断题';
+            if (text.indexOf('判断') >= 0) return '判断题';
+            if (!options || Object.keys(options).length === 0) {
+                if (text.indexOf('？') === -1 && text.indexOf('?') === -1) return '判断题';
+                return '未知';
+            }
             return '单选题';
         }
 
