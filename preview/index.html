@@ -159,8 +159,8 @@
             </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:4px;margin-left:auto;">
-            <button class="logout-btn" onclick="window.location.href='banks.html'">切换题库</button>
-            <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">退出</button>
+            <button class="logout-btn" onclick="event.stopPropagation();window.location.href='banks.html'">切换题库</button>
+            <button class="logout-btn" id="logoutBtn" onclick="event.stopPropagation();handleLogout()">退出</button>
         </div>
     </div>
 
