@@ -448,8 +448,8 @@
                 reader.readAsText(f);
             } else if (ext === 'pdf') {
                 parsePDF(f, callback);
-            } else if (ext === 'doc' || ext === 'docx') {
-                parseDOCX(f, callback);
+            } else             if (ext === 'doc' || ext === 'docx') {
+                parseDOCX(f, callback, ext === 'doc');
             } else if (ext === 'xls' || ext === 'xlsx') {
                 parseXLSX(f, callback);
             } else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png' || ext === 'bmp') {
@@ -495,7 +495,15 @@
         }
 
         // DOCX parser using mammoth.js
-        function parseDOCX(file, callback) {
+        function parseDOCX(file, callback, isOldDoc) {
+            if (isOldDoc) {
+                // .doc (Word 97-2003) is OLE2 binary format, not supported by mammoth.js
+                // Notify user and return empty
+                alert('不支持 .doc 格式，请将文件另存为 .docx 格式后再上传。\n\n操作方式：用 Word 打开文件 → 文件 → 另存为 → 选择 "Word 文档 (*.docx)"');
+                callback([]);
+                return;
+            }
+            
             loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', function() {
                 var reader = new FileReader();
                 reader.onload = function(e) {
@@ -503,6 +511,7 @@
                         callback(extractQuestions(result.value));
                     }).catch(function() { callback([]); });
                 };
+                reader.onerror = function() { callback([]); };
                 reader.readAsArrayBuffer(file);
             });
         }
@@ -569,6 +578,7 @@
                         if (anaCell) q.analysis = anaCell[1];
                     }
                     if (q.question && (Object.keys(q.options).length > 0 || q.type === '判断题')) {
+                        if (q.type === '判断题') q.options = { A: '正确', B: '错误' };
                         questions.push(q);
                     }
                 }
@@ -713,6 +723,8 @@
                 if ((q.type === '单选题' || q.type === '多选题') && Object.keys(q.options).length > 0) {
                     questions.push(q);
                 } else if (q.type === '判断题') {
+                    // Auto-add default options for judge questions
+                    q.options = { A: '正确', B: '错误' };
                     questions.push(q);
                 }
             }
