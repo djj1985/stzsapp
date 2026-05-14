@@ -1,0 +1,152 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>题库导入格式说明</title>
+<style>
+body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 14px; line-height: 1.8; color: #333; }
+h1 { text-align: center; font-size: 22px; color: #2F8CFF; margin: 20px 0 10px; }
+h2 { font-size: 16px; color: #2F8CFF; margin: 24px 0 8px; border-bottom: 1px solid #E8E8E8; padding-bottom: 4px; }
+h3 { font-size: 14px; color: #333; margin: 16px 0 6px; }
+p { margin: 4px 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+th { background: #EBF4FF; color: #2F8CFF; }
+.note { background: #FFF8ED; padding: 10px; border-radius: 6px; margin: 10px 0; color: #C8802C; }
+.example { background: #F5F5F5; padding: 12px; border-left: 4px solid #2F8CFF; margin: 10px 0; font-family: "Consolas", monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>📚 题库导入格式说明文档</h1>
+<p style="text-align:center; color:#999; font-size:12px;">适用版本：简约刷题 v2.0 | 最后更新：2025年5月</p>
+
+<h2>一、支持的文件格式</h2>
+<table>
+<tr><th>格式</th><th>扩展名</th><th>说明</th></tr>
+<tr><td>PDF 文档</td><td>.pdf</td><td>使用 PDF.js 解析文本内容，支持文字版 PDF</td></tr>
+<tr><td>Word 文档</td><td>.doc, .docx</td><td>使用 Mammoth.js 提取文本，保留基本结构</td></tr>
+<tr><td>Excel 表格</td><td>.xls, .xlsx</td><td>使用 SheetJS 解析，支持结构化列映射</td></tr>
+<tr><td>纯文本</td><td>.txt</td><td>UTF-8 或 GBK 编码，按行解析题目</td></tr>
+<tr><td>PowerPoint</td><td>.pptx</td><td>提取幻灯片中的文字内容</td></tr>
+<tr><td>图片（OCR）</td><td>.jpg, .png, .bmp</td><td>使用 Tesseract.js 进行中文 OCR 识别</td></tr>
+</table>
+<div class="note">⚠️ 单个文件上限 50MB。扫描件或图片建议使用 300DPI 以上高清文件以保证识别准确率。</div>
+
+<h2>二、TXT / Word 文本格式规范</h2>
+<p>这是最通用且推荐的方式。请按照以下格式编排题目：</p>
+
+<h3>2.1 基本格式</h3>
+<div class="example">
+题号. 题干内容<br>
+A. 选项内容<br>
+B. 选项内容<br>
+C. 选项内容<br>
+D. 选项内容<br>
+答案：X<br>
+解析：解析内容（可选）
+</div>
+
+<h3>2.2 题号格式（支持多种写法）</h3>
+<div class="example">
+1. 题干...<br>
+2、题干...<br>
+3  题干...<br>
+4、【单选题】题干...<br>
+（一）题干...<br>
+（1）题干...
+</div>
+
+<h3>2.3 选项格式</h3>
+<div class="example">
+A. 第一个选项<br>
+B、第二个选项<br>
+C: 第三个选项<br>
+D 第四个选项
+</div>
+
+<h3>2.4 答案格式（支持多种写法）</h3>
+<div class="example">
+答案：A<br>
+答案：AB<br>
+答案: C<br>
+答案 ABC<br>
+（答案：A）<br>
+正确答案：B<br>
+标准答案：ABD
+</div>
+
+<h3>2.5 完整示例</h3>
+<div class="example">
+1. 计算机网络中，TCP/IP协议族的传输层协议主要包括哪些？
+A. TCP 和 UDP
+B. HTTP 和 HTTPS
+C. IP 和 ICMP
+D. FTP 和 SMTP
+答案：A
+解析：TCP/IP协议族的传输层主要包括两个协议：TCP（传输控制协议）和UDP（用户数据报协议）。HTTP/HTTPS属于应用层协议。
+
+2. 以下哪些属于HTTP请求方法？（多选）
+A. GET
+B. POST
+C. PUSH
+D. DELETE
+答案：ABD
+解析：HTTP常用请求方法包括GET、POST、PUT、DELETE、HEAD、OPTIONS、PATCH等。PUSH不是标准HTTP方法。
+
+3. TCP是面向连接的协议，UDP是无连接的协议。
+A. 正确
+B. 错误
+答案：A
+解析：TCP是面向连接的可靠传输协议，UDP是无连接的不可靠传输协议。
+</div>
+
+<h2>三、Excel 表格格式规范</h2>
+<p>Excel 是最适合批量导入的格式。系统会自动识别列顺序，建议按以下列编排：</p>
+
+<table>
+<tr><th>列名（A列）</th><th>列名（B列）</th><th>列名（C列）</th><th>列名（D列）</th><th>列名（E列）</th><th>列名（F列）</th><th>列名（G列）</th></tr>
+<tr><td>题干</td><td>选项A</td><td>选项B</td><td>选项C</td><td>选项D</td><td>答案</td><td>解析</td></tr>
+<tr><td>TCP属于哪一层？</td><td>应用层</td><td>传输层</td><td>网络层</td><td>物理层</td><td>B</td><td>TCP是传输层协议</td></tr>
+<tr><td>HTTP状态码301表示？</td><td>成功</td><td>永久重定向</td><td>临时重定向</td><td>未授权</td><td>B</td><td>301 Moved Permanently</td></tr>
+<tr><td>以下哪些是关系型数据库？</td><td>MySQL</td><td>Redis</td><td>PostgreSQL</td><td>Oracle</td><td>ACD</td><td>Redis是NoSQL</td></tr>
+</table>
+
+<div class="note">💡 提示：Excel 第一行如果是列名（题干、A、B、C、D、答案、解析），系统会自动跳过表头从第二行开始解析。</div>
+
+<h2>四、题型识别规则</h2>
+<table>
+<tr><th>题型</th><th>识别方式</th><th>答案格式</th></tr>
+<tr><td>单选题</td><td>默认类型，题干中不含"多选""判断"等关键词</td><td>单个字母，如 A</td></tr>
+<tr><td>多选题</td><td>题干含"多选""哪些""至少"等关键词，或答案包含2个以上字母</td><td>连续字母，如 ABD</td></tr>
+<tr><td>判断题</td><td>题干含"判断""正确""错误"等关键词</td><td>A（正确）或 B（错误）</td></tr>
+<tr><td>填空题</td><td>题干含"填空"关键词</td><td>填空题答案文本</td></tr>
+<tr><td>简答题</td><td>题干含"简答""论述"关键词</td><td>简答文本</td></tr>
+</table>
+
+<h2>五、注意事项</h2>
+<p>1. <strong>编码要求</strong>：TXT 文件建议使用 UTF-8 编码，避免中文乱码。</p>
+<p>2. <strong>排版要求</strong>：每题之间建议空一行，便于系统准确识别题目边界。</p>
+<p>3. <strong>选项要求</strong>：每题至少需要 2 个选项才能被正确识别。选项字母仅限 A-F。</p>
+<p>4. <strong>答案要求</strong>：答案必须在题目之后出现，否则该题可能无法被正确归类。</p>
+<p>5. <strong>公式与特殊符号</strong>：复杂数学公式（LaTeX）、化学方程式等可能在解析后丢失格式，建议导入后在系统中手动校对。</p>
+<p>6. <strong>扫描件 OCR</strong>：使用图片格式导入时，确保文字清晰、无严重倾斜。模糊或低分辨率图片会导致识别率下降。</p>
+<p>7. <strong>批量合并</strong>：同时上传多个文件时，所有题目会合并到同一个题库中。如需分题库管理，请分批上传。</p>
+<p>8. <strong>解析后检查</strong>：AI 自动解析后，请务必在"题库详情"页面检查每道题的题干、选项和答案是否正确，如有错误可直接在线编辑修改。</p>
+
+<h2>六、常见问题（FAQ）</h2>
+<p><strong>Q：导入后题目数量不对怎么办？</strong><br>
+A：检查文件排版是否符合上述格式规范，特别是题号、选项和答案的书写方式。也可尝试将文件转为 TXT 格式后重新导入。</p>
+
+<p><strong>Q：答案被识别错误？</strong><br>
+A：进入"题库详情"页面，点击题目进行编辑，手动修正答案和解析。</p>
+
+<p><strong>Q：支持哪些语言？</strong><br>
+A：目前主要支持中文（简体）和英文题目。其他语言可能影响 OCR 和题型识别准确率。</p>
+
+<p style="margin-top:30px; text-align:center; color:#999; font-size:12px;">
+简约刷题 · 让考试更简单<br>
+如有问题请联系技术支持
+</p>
+
+</body>
+</html>
