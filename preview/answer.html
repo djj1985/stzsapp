@@ -332,12 +332,17 @@
             var q = questions[currentQ];
             selectedAnswer = answered[currentQ] || '';
 
+            // Auto-add default options for judge questions (fix old data without options)
+            if (q.type === '判断题' && (!q.options || Object.keys(q.options).length === 0)) {
+                q.options = { A: '正确', B: '错误' };
+            }
+
             document.getElementById('qNum').textContent = currentQ + 1;
             document.getElementById('qType').textContent = q.type;
             document.getElementById('questionText').textContent = q.question;
 
             var html = '';
-            var letters = ['A', 'B', 'C', 'D'];
+            var letters = ['A', 'B', 'C', 'D', 'E', 'F'];
             for (var i = 0; i < letters.length; i++) {
                 var letter = letters[i];
                 if (!q.options[letter]) continue;
