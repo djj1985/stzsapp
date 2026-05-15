@@ -48,8 +48,12 @@
         .ch-name { font-size: 14px; color: #333; }
         .ch-meta { font-size: 12px; color: #999; margin-top: 4px; }
         .ch-arrow { color: #ccc; font-size: 14px; }
-        .progress-bar { width: 60px; height: 4px; background: #E8E8E8; border-radius: 2px; margin-top: 4px; }
-        .progress-fill { height: 100%; background: #2F8CFF; border-radius: 2px; }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
     </style>
 </head>
 <body>
@@ -62,122 +66,89 @@
         <div style="width:50px"></div>
     </div>
 
-    <div class="chapter-group">
-        <div class="group-header" onclick="toggleGroup(this)">
-            第一章 计算机网络基础 <span class="arrow">›</span>
-        </div>
-        <div class="chapter-list">
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=1'">
-                <div class="ch-num done">1</div>
-                <div class="ch-info">
-                    <div class="ch-name">1.1 网络概述</div>
-                    <div class="ch-meta">20 题 · 已完成</div>
-                    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=2'">
-                <div class="ch-num done">2</div>
-                <div class="ch-info">
-                    <div class="ch-name">1.2 OSI参考模型</div>
-                    <div class="ch-meta">15 题 · 已完成</div>
-                    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=3'">
-                <div class="ch-num">3</div>
-                <div class="ch-info">
-                    <div class="ch-name">1.3 TCP/IP协议族</div>
-                    <div class="ch-meta">18 题 · 练习中</div>
-                    <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="chapter-group">
-        <div class="group-header" onclick="toggleGroup(this)">
-            第二章 数据结构与算法 <span class="arrow">›</span>
-        </div>
-        <div class="chapter-list" style="max-height:0;overflow:hidden">
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=4'">
-                <div class="ch-num">1</div>
-                <div class="ch-info">
-                    <div class="ch-name">2.1 线性表</div>
-                    <div class="ch-meta">12 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=5'">
-                <div class="ch-num">2</div>
-                <div class="ch-info">
-                    <div class="ch-name">2.2 树与二叉树</div>
-                    <div class="ch-meta">16 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=6'">
-                <div class="ch-num">3</div>
-                <div class="ch-info">
-                    <div class="ch-name">2.3 排序算法</div>
-                    <div class="ch-meta">14 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="chapter-group">
-        <div class="group-header" onclick="toggleGroup(this)">
-            第三章 数据库原理 <span class="arrow">›</span>
-        </div>
-        <div class="chapter-list" style="max-height:0;overflow:hidden">
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=7'">
-                <div class="ch-num">1</div>
-                <div class="ch-info">
-                    <div class="ch-name">3.1 关系数据库</div>
-                    <div class="ch-meta">10 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=8'">
-                <div class="ch-num">2</div>
-                <div class="ch-info">
-                    <div class="ch-name">3.2 SQL语言</div>
-                    <div class="ch-meta">22 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="chapter-group">
-        <div class="group-header" onclick="toggleGroup(this)">
-            第四章 操作系统 <span class="arrow">›</span>
-        </div>
-        <div class="chapter-list" style="max-height:0;overflow:hidden">
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=9'">
-                <div class="ch-num">1</div>
-                <div class="ch-info">
-                    <div class="ch-name">4.1 进程管理</div>
-                    <div class="ch-meta">15 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-            <div class="chapter-item" onclick="window.location.href='answer.html?mode=chapter&ch=10'">
-                <div class="ch-num">2</div>
-                <div class="ch-info">
-                    <div class="ch-name">4.2 内存管理</div>
-                    <div class="ch-meta">13 题</div>
-                </div>
-                <div class="ch-arrow">›</div>
-            </div>
-        </div>
-    </div>
+    <div id="chapterList"></div>
 
     <script>
+        var bank = null;
+        var bankQuestions = [];
+
+        (function init() {
+            var params = new URLSearchParams(window.location.search);
+            var bankId = params.get('bank');
+            
+            if (bankId) {
+                var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                for (var i = 0; i < banks.length; i++) {
+                    if (banks[i].id === bankId) {
+                        bank = banks[i];
+                        bankQuestions = bank.questions;
+                        break;
+                    }
+                }
+            }
+            
+            if (!bank) {
+                bank = JSON.parse(localStorage.getItem('quiz_bank') || 'null');
+                if (bank && bank.id) {
+                    var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                    for (var i = 0; i < banks.length; i++) {
+                        if (banks[i].id === bank.id) {
+                            bank = banks[i];
+                            bankQuestions = bank.questions;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (!bank || !bankQuestions || bankQuestions.length === 0) {
+                document.getElementById('chapterList').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">请先选择或创建题库</div></div>';
+                return;
+            }
+            
+            document.querySelector('.nav-title').textContent = bank.name;
+            
+            // Group questions by chapter (extract from question content or use default)
+            var chapters = {};
+            for (var i = 0; i < bankQuestions.length; i++) {
+                var q = bankQuestions[i];
+                var chapterName = q.chapter || '默认章节';
+                if (!chapters[chapterName]) {
+                    chapters[chapterName] = [];
+                }
+                chapters[chapterName].push(q);
+            }
+            
+            var html = '';
+            var chapterNames = Object.keys(chapters);
+            for (var c = 0; c < chapterNames.length; c++) {
+                var chName = chapterNames[c];
+                var chQuestions = chapters[chName];
+                html += '<div class="chapter-group">';
+                html += '<div class="group-header" onclick="toggleGroup(this)">';
+                html += chName + ' <span class="arrow">›</span>';
+                html += '</div>';
+                html += '<div class="chapter-list" style="max-height:0;overflow:hidden">';
+                
+                for (var j = 0; j < chQuestions.length; j++) {
+                    var q = chQuestions[j];
+                    html += '<div class="chapter-item" onclick="goQuestion(' + q.id + ')">';
+                    html += '<div class="ch-num">' + (j + 1) + '</div>';
+                    html += '<div class="ch-info">';
+                    html += '<div class="ch-name">' + (q.content || q.question || '题目 ' + (j + 1)).substring(0, 30) + '...</div>';
+                    html += '<div class="ch-meta">' + q.type + '</div>';
+                    html += '</div>';
+                    html += '<div class="ch-arrow">›</div>';
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            document.getElementById('chapterList').innerHTML = html;
+        })();
+
         function toggleGroup(header) {
             var list = header.nextElementSibling;
             var arrow = header.querySelector('.arrow');
@@ -190,6 +161,12 @@
                 list.style.overflow = 'hidden';
                 arrow.classList.remove('open');
             }
+        }
+
+        function goQuestion(qId) {
+            var url = 'answer.html?mode=review&id=' + qId;
+            if (bank && bank.id) url += '&bank=' + bank.id;
+            window.location.href = url;
         }
     </script>
 </body>
