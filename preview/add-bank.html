@@ -907,6 +907,14 @@
             };
             banks.push(bank);
             localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            
+            // Set as current bank
+            localStorage.setItem('quiz_bank', JSON.stringify({
+                name: name,
+                count: questions.length,
+                id: bank.id
+            }));
+            
             callback(bank.id);
         }
     </script>

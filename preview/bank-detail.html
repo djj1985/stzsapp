@@ -255,6 +255,13 @@
             }
             if (!bank) { alert('题库不存在'); history.back(); return; }
 
+            // Set as current bank
+            localStorage.setItem('quiz_bank', JSON.stringify({
+                name: bank.name,
+                count: bank.questions.length,
+                id: bank.id
+            }));
+
             document.getElementById('navTitle').textContent = bank.name;
             document.getElementById('bankName').textContent = bank.name;
             document.getElementById('statTotal').textContent = bank.questions.length;
