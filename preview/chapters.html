@@ -73,6 +73,7 @@
         var bankQuestions = [];
 
         (function init() {
+            // Get bank from URL or localStorage
             var params = new URLSearchParams(window.location.search);
             var bankId = params.get('bank');
             
@@ -101,55 +102,59 @@
                 }
             }
             
-            if (!bank || !bankQuestions || bankQuestions.length === 0) {
+            if (!bank || !bankQuestions) {
                 document.getElementById('chapterList').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">请先选择或创建题库</div></div>';
                 return;
             }
             
             document.querySelector('.nav-title').textContent = bank.name;
             
-            // Group questions by chapter (extract from question content or use default)
-            var chapters = {};
-            for (var i = 0; i < bankQuestions.length; i++) {
-                var q = bankQuestions[i];
-                var chapterName = q.chapter || '默认章节';
-                if (!chapters[chapterName]) {
-                    chapters[chapterName] = [];
+            // Simple chapter grouping (by question number ranges)
+            var total = bankQuestions.length;
+            var chapters = [];
+            var perChapter = Math.ceil(total / 10);
+            
+            for (var i = 0; i < 10; i++) {
+                var start = i * perChapter + 1;
+                var end = Math.min((i + 1) * perChapter, total);
+                if (start <= total) {
+                    var count = 0;
+                    for (var j = start - 1; j < end; j++) {
+                        count++;
+                    }
+                    chapters.push({
+                        num: i + 1,
+                        name: '第' + (i + 1) + '章',
+                        count: count,
+                        start: start,
+                        end: end
+                    });
                 }
-                chapters[chapterName].push(q);
             }
             
-            var html = '';
-            var chapterNames = Object.keys(chapters);
-            for (var c = 0; c < chapterNames.length; c++) {
-                var chName = chapterNames[c];
-                var chQuestions = chapters[chName];
-                html += '<div class="chapter-group">';
-                html += '<div class="group-header" onclick="toggleGroup(this)">';
-                html += chName + ' <span class="arrow">›</span>';
+            var html = '<div class="chapter-group">';
+            html += '<div class="group-header" onclick="toggleAll(this)">';
+            html += '全部章节 <span class="arrow">›</span>';
+            html += '</div>';
+            html += '<div class="chapter-list" style="max-height:0;overflow:hidden">';
+            
+            for (var k = 0; k < chapters.length; k++) {
+                var ch = chapters[k];
+                html += '<div class="chapter-item" onclick="goChapter(' + ch.start + ',' + ch.end + ')">';
+                html += '<div class="ch-num">' + ch.num + '</div>';
+                html += '<div class="ch-info">';
+                html += '<div class="ch-name">' + ch.name + '</div>';
+                html += '<div class="ch-meta">' + ch.count + ' 题</div>';
                 html += '</div>';
-                html += '<div class="chapter-list" style="max-height:0;overflow:hidden">';
-                
-                for (var j = 0; j < chQuestions.length; j++) {
-                    var q = chQuestions[j];
-                    html += '<div class="chapter-item" onclick="goQuestion(' + q.id + ')">';
-                    html += '<div class="ch-num">' + (j + 1) + '</div>';
-                    html += '<div class="ch-info">';
-                    html += '<div class="ch-name">' + (q.content || q.question || '题目 ' + (j + 1)).substring(0, 30) + '...</div>';
-                    html += '<div class="ch-meta">' + q.type + '</div>';
-                    html += '</div>';
-                    html += '<div class="ch-arrow">›</div>';
-                    html += '</div>';
-                }
-                
-                html += '</div>';
+                html += '<div class="ch-arrow">›</div>';
                 html += '</div>';
             }
             
+            html += '</div></div>';
             document.getElementById('chapterList').innerHTML = html;
         })();
 
-        function toggleGroup(header) {
+        function toggleAll(header) {
             var list = header.nextElementSibling;
             var arrow = header.querySelector('.arrow');
             if (list.style.maxHeight === '0px') {
@@ -163,8 +168,8 @@
             }
         }
 
-        function goQuestion(qId) {
-            var url = 'answer.html?mode=review&id=' + qId;
+        function goChapter(start, end) {
+            var url = 'answer.html?mode=chapter&start=' + start + '&end=' + end;
             if (bank && bank.id) url += '&bank=' + bank.id;
             window.location.href = url;
         }
