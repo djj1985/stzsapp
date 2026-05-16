@@ -566,7 +566,7 @@
                         var cell = String(firstRow[col] || '').trim();
                         if (/^(?:题型 | 题目类型)/.test(cell)) headerMap.type = col;
                         else if (/^(?:题干 | 题目 | 试题)/.test(cell)) headerMap.question = col;
-                        else if (/^选项 [A-Ea-e]$/.test(cell)) headerMap['option' + cell.match(/选项 ([A-Ea-e])/)[1].toUpperCase()] = col;
+                        else if (/^选项\s*([A-Ea-e])$/.test(cell)) headerMap['option' + cell.match(/选项\s*([A-Ea-e])/)[1].toUpperCase()] = col;
                         else if (/^(?:答案 | 正确答案 | 标准答案)/.test(cell)) headerMap.answer = col;
                         else if (/^(?:解析 | 答案解析 | 解释)/.test(cell)) headerMap.analysis = col;
                     }
