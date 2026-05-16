@@ -564,11 +564,11 @@
                     var firstRow = rows[0];
                     for (var col = 0; col < firstRow.length; col++) {
                         var cell = String(firstRow[col] || '').trim();
-                        if (/^(?:题型 | 题目类型)/.test(cell)) headerMap.type = col;
-                        else if (/^(?:题干 | 题目 | 试题)/.test(cell)) headerMap.question = col;
-                        else if (/^选项\s*([A-Ea-e])$/.test(cell)) headerMap['option' + cell.match(/选项\s*([A-Ea-e])/)[1].toUpperCase()] = col;
-                        else if (/^(?:答案 | 正确答案 | 标准答案)/.test(cell)) headerMap.answer = col;
-                        else if (/^(?:解析 | 答案解析 | 解释)/.test(cell)) headerMap.analysis = col;
+                        if (cell.indexOf('题型') === 0 || cell.indexOf('题目类型') === 0) headerMap.type = col;
+                        else if (cell.indexOf('题干') === 0 || cell.indexOf('题目') === 0 || cell.indexOf('试题') === 0) headerMap.question = col;
+                        else if (/^选项\s*([A-Ea-e])$/.test(cell)) headerMap['option' + cell.match(/^选项\s*([A-Ea-e])$/)[1].toUpperCase()] = col;
+                        else if (cell.indexOf('答案') === 0 || cell.indexOf('正确') === 0 || cell.indexOf('标准') === 0) headerMap.answer = col;
+                        else if (cell.indexOf('解析') === 0 || cell.indexOf('解释') === 0) headerMap.analysis = col;
                     }
                     if (Object.keys(headerMap).length >= 2) dataStartRow = 1;
                 }
