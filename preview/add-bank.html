@@ -298,6 +298,10 @@
             }
             renderFileList();
             updateParseBtn();
+            // Show bank form when files are uploaded
+            if (uploadedFiles.length > 0) {
+                document.getElementById('bankForm').style.display = 'block';
+            }
         }
 
         function renderFileList() {
@@ -332,6 +336,10 @@
             uploadedFiles.splice(idx, 1);
             renderFileList();
             updateParseBtn();
+            // Hide bank form when no files
+            if (uploadedFiles.length === 0) {
+                document.getElementById('bankForm').style.display = 'none';
+            }
         }
 
         function updateParseBtn() {
@@ -381,7 +389,6 @@
         function startParse() {
             var name = document.getElementById('bankName').value.trim();
             if (!name) {
-                document.getElementById('bankForm').style.display = 'block';
                 document.getElementById('bankName').focus();
                 alert('请输入题库名称');
                 return;
