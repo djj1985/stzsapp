@@ -561,25 +561,90 @@
                 for (var i = 0; i < rows.length; i++) {
                     var row = rows[i];
                     if (row.length < 2) continue;
-                    var qText = row[0] ? String(row[0]) : '';
-                    if (!qText) continue;
+                    
+                    // Detect row type: first column might be question type or question text
+                    var qType = '';
+                    var qText = '';
+                    var optionStartIndex = 1;
+                    
+                    // Check if first column is question type (单选题/多选题/判断题)
+                    if (row[0] && /(?:^|\s)(单选题 | 多选题 | 判断题)(?:\s|$)/.test(String(row[0]))) {
+                        qType = RegExp.$1;
+                        qText = String(row[0]).replace(/^(单选题 | 多选题 | 判断题)[\s:：]*/, '');
+                        optionStartIndex = 1;
+                    } else {
+                        qText = String(row[0]);
+                        // Try to detect type from content or second column
+                        if (row[1] && /(?:单选题 | 多选题 | 判断题)/.test(String(row[1]))) {
+                            qType = String(row[1]).match(/(单选题 | 多选题 | 判断题)/)[1];
+                            optionStartIndex = 2;
+                        }
+                    }
+                    
+                    if (!qText.trim()) continue;
                     
                     var q = {
                         id: Date.now() + Math.random(),
-                        type: detectType(qText, {}),
-                        question: qText.replace(/^(单选题|多选题|判断题|[一二三四五六七八九十]+[、.]\s*)/, ''),
+                        type: qType || detectType(qText, {}),
+                        question: qText.replace(/^(单选题 | 多选题 | 判断题|[一二三四五六七八九十]+[、.]\s*)/, ''),
                         options: {},
                         correct: '',
                         analysis: ''
                     };
+                    
                     var optionLetters = ['A','B','C','D','E','F'];
-                    for (var j = 1; j < row.length; j++) {
+                    var foundAnswer = false;
+                    
+                    for (var j = optionStartIndex; j < row.length; j++) {
                         if (!row[j]) continue;
-                        var cell = String(row[j]);
-                        if (j <= 5 && optionLetters[j-1]) {
-                            var val = cell.replace(/^[A-Ea-e][.、:\s]*/, '');
-                            q.options[optionLetters[j-1]] = val;
+                        var cell = String(row[j]).trim();
+                        if (!cell) continue;
+                        
+                        // Options: columns 2-5 (indices 1-4) after question type
+                        var optionIndex = j - optionStartIndex;
+                        if (optionIndex >= 0 && optionIndex < 4 && optionLetters[optionIndex]) {
+                            // Skip if this looks like an answer column
+                            if (!/^(?:答案 | 正确答案|标准答案)\s*[:：=\s]*([A-D√×]+)/i.test(cell) && 
+                                !/^[A-D√×]{1,4}$/.test(cell)) {
+                                var val = cell.replace(/^[A-Ea-e][.、:\s]*/, '');
+                                q.options[optionLetters[optionIndex]] = val;
+                            }
                         }
+                        
+                        // Answer column: look for answer pattern
+                        var ansMatch = cell.match(/^(?:答案 | 正确答案 | 标准答案)\s*[:：=\s]*([A-D√×]+)/i);
+                        if (ansMatch) {
+                            q.correct = normalizeAnswer(ansMatch[1]);
+                            foundAnswer = true;
+                        } else if (!foundAnswer && /^[A-D√×]{1,4}$/.test(cell) && cell.length <= 4) {
+                            // Pure answer like "B" or "ABD"
+                            q.correct = normalizeAnswer(cell);
+                            foundAnswer = true;
+                        }
+                        
+                        // Analysis column
+                        var anaMatch = cell.match(/^(?:解析 | 答案解析)\s*[:：=\s]*(.*)/);
+                        if (anaMatch) {
+                            q.analysis = anaMatch[1].trim();
+                        } else if (q.analysis && !anaMatch && cell.length > 10) {
+                            // If we already have answer and this is long text, it might be analysis
+                            if (!q.correct || /^[ABCD√×]{1,4}$/.test(cell) === false) {
+                                q.analysis = cell;
+                            }
+                        }
+                    }
+                    
+                    // Validate question
+                    if (q.question && q.correct && (Object.keys(q.options).length > 0 || q.type === '判断题')) {
+                        if (q.type === '判断题') {
+                            q.options = { A: '正确', B: '错误' };
+                        }
+                        questions.push(q);
+                    }
+                }
+            }
+            return questions;
+        }
                         var ansCell = cell.match(/^(?:答案|正确答案)\s*[:：=\s]*([A-D√×]+)/i);
                         if (ansCell) {
                             q.correct = normalizeAnswer(ansCell[1]);
