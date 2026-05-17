@@ -83,6 +83,7 @@
         .btn-fav { background: #FFF8ED; color: #C8802C; }
         .btn-fav.is-fav { background: #EBF4FF; color: #2F8CFF; }
         .btn-prev { background: #F5F5F5; color: #666; }
+        .btn-skip { background: #F5F5F5; color: #999; }
         .btn-submit { background: #2F8CFF; color: #fff; font-weight: 600; }
         .btn-next { background: #2F8CFF; color: #fff; font-weight: 600; }
         .btn-exam-submit { background: #E8533F; color: #fff; font-weight: 600; }
@@ -162,8 +163,9 @@
     <div class="bottom-bar" id="bottomBar">
         <button class="bottom-btn btn-fav" id="favBtn" onclick="toggleFav()">收藏</button>
         <button class="bottom-btn btn-prev" onclick="prevQuestion()">上一题</button>
-        <button class="bottom-btn btn-submit" id="submitBtn" onclick="submitAnswer()">提交</button>
-        <button class="bottom-btn btn-next" id="nextBtn" onclick="nextQuestion()" style="display:none">下一题</button>
+        <button class="bottom-btn btn-skip" onclick="skipQuestion()">跳过</button>
+        <button class="bottom-btn btn-submit" id="submitBtn" onclick="submitAnswer()" style="display: none;">提交</button>
+        <button class="bottom-btn btn-next" id="nextBtn" onclick="nextQuestion()" style="display: block;">下一题</button>
     </div>
 
     <div class="confirm-modal" id="confirmModal">
@@ -381,6 +383,7 @@
         function updateButtons() {
             var submitBtn = document.getElementById('submitBtn');
             var nextBtn = document.getElementById('nextBtn');
+            var skipBtn = document.querySelector('.btn-skip');
 
             if (mode === 'exam' || mode === 'mistake-exam') {
                 if (currentQ >= questions.length - 1) {
@@ -388,19 +391,23 @@
                     submitBtn.textContent = '交卷';
                     submitBtn.className = 'bottom-btn btn-exam-submit';
                     nextBtn.style.display = 'none';
+                    if (skipBtn) skipBtn.style.display = 'none';
                 } else {
                     submitBtn.style.display = 'none';
                     nextBtn.style.display = 'block';
                     nextBtn.textContent = '下一题';
+                    if (skipBtn) skipBtn.style.display = 'block';
                 }
             } else {
                 if (answered[currentQ]) {
                     submitBtn.style.display = 'none';
                     nextBtn.style.display = currentQ < questions.length - 1 ? 'block' : 'none';
+                    if (skipBtn) skipBtn.style.display = currentQ < questions.length - 1 ? 'block' : 'none';
                 } else {
                     submitBtn.style.display = 'block';
                     submitBtn.textContent = selectedAnswer ? '确定' : '提交';
                     nextBtn.style.display = 'none';
+                    if (skipBtn) skipBtn.style.display = 'block';
                 }
             }
         }
@@ -508,6 +515,14 @@
                 currentQ--;
                 renderQuestion();
             }
+        }
+
+        function skipQuestion() {
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                renderQuestion();
+            }
+            // 不显示提示，直接跳过（如果是最后一题，点击无效）
         }
 
         function renderCard() {
