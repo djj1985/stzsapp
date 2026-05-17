@@ -1,0 +1,289 @@
+/* ===== Desktop Layout Framework ===== */
+/* Mobile: <= 768px - original mobile layout */
+/* Tablet: 769px ~ 1024px - centered card with wider width */
+/* Desktop: >= 1025px - two-column layout with sidebar */
+
+@media (min-width: 769px) {
+    body {
+        max-width: none !important;
+    }
+
+    /* Desktop shell: sidebar + main content */
+    .desktop-shell {
+        display: flex;
+        min-height: 100vh;
+        background: #F0F2F5;
+    }
+
+    .desktop-sidebar {
+        width: 220px;
+        background: #fff;
+        border-right: 1px solid #E8E8E8;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 100;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+    }
+
+    .sidebar-logo {
+        padding: 24px 20px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #2F8CFF;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .sidebar-logo svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 12px 0;
+    }
+
+    .sidebar-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        font-size: 14px;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .sidebar-item:hover {
+        background: #F5F7FA;
+        color: #333;
+    }
+
+    .sidebar-item.active {
+        background: #EBF4FF;
+        color: #2F8CFF;
+        font-weight: 600;
+    }
+
+    .sidebar-item svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+        padding: 16px 20px;
+        border-top: 1px solid #f0f0f0;
+        font-size: 12px;
+        color: #999;
+    }
+
+    .desktop-main {
+        flex: 1;
+        margin-left: 220px;
+        min-height: 100vh;
+    }
+
+    .desktop-content {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 32px;
+    }
+
+    /* Override mobile nav-bar on desktop */
+    .nav-bar {
+        display: none !important;
+    }
+
+    .status-bar {
+        display: none !important;
+    }
+
+    /* Override bottom-bar positioning */
+    .bottom-bar {
+        max-width: none !important;
+        left: 220px !important;
+        transform: none !important;
+        width: calc(100% - 220px) !important;
+    }
+
+    /* Cards and items wider */
+    .bank-item, .q-item, .file-item, .add-bank-entry {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .bank-list, .question-list, .file-list, .upload-zone,
+    .bank-form, .format-guide, .search-bar, .action-cards,
+    .stats-bar, .filter-bar, .card-row, .quick-actions,
+    .add-bank-entry {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .bank-header {
+        border-radius: 12px;
+        margin: 0 0 16px 0 !important;
+    }
+
+    /* Login page desktop */
+    .login-shell {
+        display: flex;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #2F8CFF 0%, #5BA3FF 100%);
+    }
+
+    .login-brand {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        padding: 60px;
+    }
+
+    .login-brand h1 {
+        font-size: 36px;
+        font-weight: 700;
+    }
+
+    .login-brand p {
+        font-size: 16px;
+        opacity: 0.85;
+        margin-top: 12px;
+    }
+
+    .login-form-panel {
+        width: 420px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px;
+        border-radius: 0;
+        box-shadow: -4px 0 24px rgba(0,0,0,0.08);
+    }
+
+    /* Grid layouts for desktop */
+    .desktop-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .desktop-grid-3 {
+        display: grid;
+        grid-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    /* Stat bar wider */
+    .stats-bar {
+        margin: 0 !important;
+    }
+
+    /* Action cards wider */
+    .action-cards {
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 12px;
+    }
+
+    /* Parse modal wider */
+    .parse-box {
+        max-width: 480px;
+    }
+
+    /* Edit modal wider */
+    .edit-sheet {
+        max-width: 520px !important;
+        border-radius: 16px !important;
+    }
+
+    .edit-bank-sheet {
+        max-width: 600px !important;
+    }
+
+    .edit-question-sheet {
+        max-width: 600px !important;
+    }
+
+    /* Export modal wider */
+    .export-box {
+        max-width: 480px;
+    }
+
+    /* Header area */
+    .header {
+        border-radius: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Bank detail header */
+    .bank-header {
+        border-radius: 12px;
+    }
+
+    /* Profile header */
+    .profile-header {
+        border-radius: 12px 12px 0 0;
+    }
+
+    .stats-bar {
+        border-radius: 12px;
+    }
+
+    /* Page title for desktop */
+    .desktop-page-title {
+        display: block;
+        font-size: 24px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 24px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .desktop-sidebar {
+        width: 180px;
+    }
+
+    .desktop-main {
+        margin-left: 180px;
+    }
+
+    .bottom-bar {
+        left: 180px !important;
+        width: calc(100% - 180px) !important;
+    }
+
+    .desktop-content {
+        padding: 20px 24px;
+    }
+}
+
+/* Hide desktop elements on mobile */
+.desktop-shell, .desktop-sidebar, .desktop-main,
+.desktop-content, .desktop-page-title,
+.sidebar-logo, .sidebar-nav, .sidebar-item,
+.sidebar-footer, .login-shell, .login-brand,
+.login-form-panel {
+    /* These are created by JS only on desktop */
+}
+
+/* Mobile-only: show nav-bar, hide desktop elements */
+@media (max-width: 768px) {
+    .desktop-page-title {
+        display: none !important;
+    }
+    .desktop-shell {
+        display: none !important;
+    }
+}
