@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试解析</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+        pre { background: #fff; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Excel 解析测试</h1>
+    <input type="file" id="fileInput" accept=".xlsx,.xls">
+    <div id="output"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const output = document.getElementById('output');
+            output.innerHTML = '<div class="result">读取文件中...</div>';
+            
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = new Uint8Array(ev.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    let html = '<div class="result success">';
+                    html += '<h3>文件信息</h3>';
+                    html += '<p>Sheet 数量：' + workbook.SheetNames.length + '</p>';
+                    html += '<p>Sheet 名称：' + workbook.SheetNames.join(', ') + '</p>';
+                    html += '</div>';
+                    
+                    // Test first sheet
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                    
+                    html += '<div class="result">';
+                    html += '<h3>表格数据</h3>';
+                    html += '<p>总行数：' + rows.length + '</p>';
+                    html += '<p>第一行（表头）：' + JSON.stringify(rows[0] || []) + '</p>';
+                    html += '<p>第二行（数据）：' + JSON.stringify(rows[1] || []) + '</p>';
+                    html += '</div>';
+                    
+                    // Test header detection
+                    if (rows[0]) {
+                        const firstRow = rows[0];
+                        const headerMap = {};
+                        
+                        html += '<div class="result">';
+                        html += '<h3>表头识别</h3>';
+                        for (let col = 0; col < firstRow.length; col++) {
+                            const cell = String(firstRow[col] || '').trim();
+                            let matched = '';
+                            
+                            if (cell.indexOf('题型') === 0 || cell.indexOf('题目类型') === 0) {
+                                headerMap.type = col;
+                                matched = '→ type';
+                            } else if (cell.indexOf('题干') === 0 || cell.indexOf('题目') === 0 || cell.indexOf('试题') === 0) {
+                                headerMap.question = col;
+                                matched = '→ question';
+                            } else if (/^选项\s*([A-Ea-e])$/.test(cell)) {
+                                const letter = cell.match(/^选项\s*([A-Ea-e])$/)[1].toUpperCase();
+                                headerMap['option' + letter] = col;
+                                matched = '→ option' + letter;
+                            } else if (cell.indexOf('答案') === 0 || cell.indexOf('正确') === 0 || cell.indexOf('标准') === 0) {
+                                headerMap.answer = col;
+                                matched = '→ answer';
+                            } else if (cell.indexOf('解析') === 0 || cell.indexOf('解释') === 0) {
+                                headerMap.analysis = col;
+                                matched = '→ analysis';
+                            }
+                            
+                            html += '<div>列 ' + col + ': "' + cell + '" ' + matched + '</div>';
+                        }
+                        html += '<pre>Header Map: ' + JSON.stringify(headerMap, null, 2) + '</pre>';
+                        html += '</div>';
+                        
+                        // Test data extraction
+                        if (rows[1]) {
+                            const row = rows[1];
+                            let qType = '', qText = '', correct = '', options = {};
+                            
+                            html += '<div class="result">';
+                            html += '<h3>数据提取测试</h3>';
+                            
+                            if (headerMap.question !== undefined && row[headerMap.question]) {
+                                qText = String(row[headerMap.question]).trim();
+                                html += '<p>题干：' + qText + '</p>';
+                            }
+                            if (headerMap.type !== undefined && row[headerMap.type]) {
+                                qType = String(row[headerMap.type]).trim();
+                                html += '<p>题型：' + qType + '</p>';
+                            }
+                            
+                            ['A','B','C','D'].forEach(letter => {
+                                const optKey = 'option' + letter;
+                                if (headerMap[optKey] !== undefined && row[headerMap[optKey]]) {
+                                    const optVal = String(row[headerMap[optKey]]).trim();
+                                    options[letter] = optVal;
+                                    html += '<p>选项' + letter + ': ' + optVal + '</p>';
+                                }
+                            });
+                            
+                            if (headerMap.answer !== undefined && row[headerMap.answer]) {
+                                const ansCell = String(row[headerMap.answer]).trim();
+                                html += '<p>答案单元格：' + ansCell + '</p>';
+                                const ansMatch = ansCell.match(/^(?:答案 | 正确答案 | 标准答案)?\s*[:：=\s]*([A-D√×]+)/i);
+                                if (ansMatch) {
+                                    correct = ansMatch[1].toUpperCase();
+                                    html += '<p>✓ 提取答案：' + correct + '</p>';
+                                } else if (/^[A-D√×]{1,4}$/.test(ansCell)) {
+                                    correct = ansCell.toUpperCase();
+                                    html += '<p>✓ 提取答案：' + correct + '</p>';
+                                } else {
+                                    html += '<p style="color:red">✗ 无法提取答案</p>';
+                                }
+                            }
+                            
+                            const isValid = qText && correct && Object.keys(options).length > 0;
+                            html += '<h3>验证结果</h3>';
+                            html += '<p class="' + (isValid ? 'success' : 'error') + '">';
+                            html += isValid ? '✓ 可以识别' : '✗ 无法识别';
+                            html += ' (题干:' + !!qText + ', 答案:' + !!correct + ', 选项:' + Object.keys(options).length + ')</p>';
+                            html += '</div>';
+                        }
+                    }
+                    
+                    output.innerHTML = html;
+                } catch (err) {
+                    output.innerHTML = '<div class="result error">错误：' + err.message + '</div>';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    </script>
+</body>
+</html>

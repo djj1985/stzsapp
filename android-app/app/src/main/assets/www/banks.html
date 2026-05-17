@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的题库 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5; max-width: 420px; margin: 0 auto; min-height: 100vh; color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-title { font-size: 17px; font-weight: 600; flex: 1; text-align: center; }
+        .nav-action { font-size: 14px; color: #2F8CFF; cursor: pointer; }
+
+        .search-bar { background: #fff; padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+        .search-input {
+            width: 100%; padding: 10px 14px; background: #F5F5F5; border: none;
+            border-radius: 10px; font-size: 14px; outline: none;
+        }
+
+        /* Add bank entry */
+        .add-bank-entry {
+            background: #fff; margin: 12px 16px 8px; border-radius: 12px;
+            padding: 16px; display: flex; align-items: center; gap: 12px;
+            cursor: pointer; border: 2px dashed #2F8CFF;
+        }
+        .add-bank-entry:active { background: #EBF4FF; }
+        .add-icon {
+            width: 48px; height: 48px; border-radius: 12px; background: #EBF4FF;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .add-icon svg { width: 24px; height: 24px; color: #2F8CFF; }
+        .add-info { flex: 1; }
+        .add-title { font-size: 15px; font-weight: 600; color: #2F8CFF; }
+        .add-desc { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .bank-list { padding: 8px 0; }
+        .bank-item {
+            background: #fff; margin: 0 16px 8px; border-radius: 12px;
+            padding: 16px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
+        }
+        .bank-item:active { background: #f9f9f9; }
+        .bank-cover {
+            width: 48px; height: 48px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0;
+        }
+        .bank-cover.blue { background: #EBF4FF; }
+        .bank-cover.green { background: #F0FFF4; }
+        .bank-cover.orange { background: #FFF8ED; }
+        .bank-cover.purple { background: #F5F0FF; }
+        .bank-cover.red { background: #FFF0ED; }
+        .bank-cover.teal { background: #E8FFFE; }
+        .bank-info { flex: 1; min-width: 0; }
+        .bank-name { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 6px; }
+        .bank-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #999; }
+        .bank-meta span { display: flex; align-items: center; gap: 2px; }
+        .bank-arrow { color: #ccc; font-size: 16px; margin-top: 8px; flex-shrink: 0; }
+        .bank-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .bank-action-btn {
+            font-size: 12px; padding: 4px 10px; border-radius: 12px; border: 1px solid #E8E8E8;
+            background: #fff; color: #666; cursor: pointer;
+        }
+        .bank-action-btn:active { background: #f5f5f5; }
+        .bank-action-btn.edit { color: #FF9F43; border-color: #FFF0E0; }
+        .bank-action-btn.delete { color: #E8533F; border-color: #FFE8E8; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #999; }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+        .edit-modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+        .edit-modal.show { display: flex; }
+        .edit-sheet {
+            background: #fff; width: 90%; max-width: 360px; border-radius: 16px;
+            padding: 20px; max-height: 80vh; overflow-y: auto;
+        }
+        .edit-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; position: relative; }
+        .edit-close { position: absolute; right: 0; top: 0; font-size: 24px; color: #999; cursor: pointer; }
+        .edit-group { margin-bottom: 16px; }
+        .edit-label { font-size: 13px; color: #666; margin-bottom: 6px; }
+        .edit-input {
+            width: 100%; padding: 10px 12px; border: 1px solid #E8E8E8;
+            border-radius: 8px; font-size: 14px; outline: none;
+        }
+        .edit-input:focus { border-color: #2F8CFF; }
+        .edit-textarea { min-height: 80px; resize: vertical; }
+        .edit-save {
+            width: 100%; padding: 12px; background: #2F8CFF; color: #fff;
+            border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+            cursor: pointer; margin-top: 8px;
+        }
+        .edit-save:active { background: #1a74e0; }
+        .edit-delete {
+            width: 100%; padding: 12px; background: #FF6B6B; color: #fff;
+            border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+            cursor: pointer; margin-top: 12px;
+        }
+        .edit-delete:active { background: #ff5252; }
+
+        .edit-tabs { display: flex; border-bottom: 1px solid #E8E8E8; margin-bottom: 16px; }
+        .edit-tab { flex: 1; padding: 10px; text-align: center; font-size: 14px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+        .edit-tab.active { color: #2F8CFF; border-bottom-color: #2F8CFF; font-weight: 600; }
+        .edit-bank-sheet { max-width: 500px; }
+        .edit-question-list { max-height: 400px; overflow-y: auto; margin-bottom: 12px; }
+        .edit-q-item {
+            display: flex; align-items: flex-start; gap: 8px; padding: 10px;
+            border: 1px solid #E8E8E8; border-radius: 8px; margin-bottom: 8px;
+            background: #FAFAFA; cursor: pointer;
+        }
+        .edit-q-item:active { background: #F0F0F0; }
+        .edit-q-type {
+            font-size: 11px; padding: 2px 6px; border-radius: 4px;
+            background: #EBF4FF; color: #2F8CFF; flex-shrink: 0;
+        }
+        .edit-q-content { flex: 1; font-size: 13px; color: #333; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .edit-q-answer { font-size: 11px; color: #18C79A; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+        .edit-add-question {
+            width: 100%; padding: 12px; background: #F0FFF4; color: #18C79A;
+            border: 1px dashed #18C79A; border-radius: 10px; font-size: 14px;
+            font-weight: 600; cursor: pointer; margin-top: 8px;
+        }
+        .edit-add-question:active { background: #E0FFE8; }
+        .edit-question-sheet { max-width: 500px; max-height: 90vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-action" onclick="handleLogout()">退出</div>
+        <div class="nav-title">我的题库</div>
+        <div class="nav-action" style="width:28px"></div>
+    </div>
+
+    <div class="search-bar">
+        <input class="search-input" type="text" placeholder="搜索题库名称" id="searchInput" oninput="renderBanks()">
+    </div>
+
+    <div class="add-bank-entry" onclick="window.location.href='add-bank.html'">
+        <div class="add-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+        </div>
+        <div class="add-info">
+            <div class="add-title">添加题库</div>
+            <div class="add-desc">上传 PDF/Word/Excel/图片，AI 智能解析</div>
+        </div>
+        <div style="color:#ccc">›</div>
+    </div>
+
+    <div class="bank-list" id="bankList">
+        <div class="bank-item" data-id="test-bank" onclick="selectBankById('test-bank')">
+            <div class="bank-cover blue">📝</div>
+            <div class="bank-info">
+                <div class="bank-name">测试</div>
+                <div class="bank-meta">
+                    <span>📝 15 题</span>
+                    <span>📂 题库</span>
+                </div>
+            </div>
+            <div class="bank-actions">
+                <button class="bank-action-btn" onclick="event.stopPropagation();selectBankById('test-bank')">进入题库</button>
+            </div>
+            <div class="bank-arrow">›</div>
+        </div>
+    </div>
+
+    <!-- Edit bank modal -->
+    <div class="edit-modal" id="editBankModal">
+        <div class="edit-sheet edit-bank-sheet">
+            <div class="edit-title">编辑题库 <span class="edit-close" onclick="closeEditBank()">&times;</span></div>
+            <div class="edit-group">
+                <div class="edit-label">题库名称 *</div>
+                <input class="edit-input" id="editBankName" placeholder="请输入题库名称">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">题库类型</div>
+                <select class="edit-input" id="editBankType">
+                    <option value="exam">正式试卷</option>
+                    <option value="bank">普通题库</option>
+                    <option value="textbook">教材讲义</option>
+                    <option value="notes">学习笔记</option>
+                </select>
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">标签（用逗号分隔）</div>
+                <input class="edit-input" id="editBankTags" placeholder="如：数学，代数，高一">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">备注</div>
+                <textarea class="edit-input edit-textarea" id="editBankDesc" placeholder="可选，描述题库用途或来源"></textarea>
+            </div>
+            <div class="edit-tabs">
+                <div class="edit-tab active" onclick="switchEditTab('info')">基本信息</div>
+                <div class="edit-tab" onclick="switchEditTab('questions')">题目管理（<span id="editQuestionCount">0</span>）</div>
+            </div>
+            <div id="editInfoTab">
+                <button class="edit-save" onclick="saveEditBank()">保存修改</button>
+                <button class="edit-delete" onclick="deleteBankFromEdit()">删除此题库</button>
+            </div>
+            <div id="editQuestionsTab" style="display:none">
+                <div class="edit-question-list" id="editQuestionList"></div>
+                <button class="edit-add-question" onclick="addNewQuestion()">+ 添加新题目</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit question modal -->
+    <div class="edit-modal" id="editQuestionModal">
+        <div class="edit-sheet edit-question-sheet">
+            <div class="edit-title">编辑题目 <span class="edit-close" onclick="closeEditQuestion()">&times;</span></div>
+            <div class="edit-group">
+                <div class="edit-label">题型</div>
+                <select class="edit-input" id="editQType" onchange="toggleOptions()">
+                    <option value="单选题">单选题</option>
+                    <option value="多选题">多选题</option>
+                    <option value="判断题">判断题</option>
+                </select>
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">题干</div>
+                <textarea class="edit-input edit-textarea" id="editQQuestion"></textarea>
+            </div>
+            <div class="edit-group" id="optAGroup">
+                <div class="edit-label">选项 A</div>
+                <input class="edit-input" id="editQOptA" placeholder="选项 A 内容">
+            </div>
+            <div class="edit-group" id="optBGroup">
+                <div class="edit-label">选项 B</div>
+                <input class="edit-input" id="editQOptB" placeholder="选项 B 内容">
+            </div>
+            <div class="edit-group" id="optCGroup">
+                <div class="edit-label">选项 C</div>
+                <input class="edit-input" id="editQOptC" placeholder="选项 C 内容">
+            </div>
+            <div class="edit-group" id="optDGroup">
+                <div class="edit-label">选项 D</div>
+                <input class="edit-input" id="editQOptD" placeholder="选项 D 内容">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">正确答案</div>
+                <input class="edit-input" id="editQAnswer" placeholder="如 A 或 AB">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">解析</div>
+                <textarea class="edit-input edit-textarea" id="editQAnalysis" placeholder="可选，题目解析"></textarea>
+            </div>
+            <button class="edit-save" onclick="saveEditQuestion()">保存题目</button>
+            <button class="edit-delete" onclick="deleteEditQuestion()">删除此题</button>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) renderBanks();
+        });
+
+        (function init() {
+            renderBanks();
+        })();
+
+        function renderBanks() {
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            var keyword = (document.getElementById('searchInput') || {}).value.toLowerCase() || '';
+            var container = document.getElementById('bankList');
+            var covers = ['blue', 'green', 'orange', 'purple', 'red', 'teal'];
+            var icons = ['📚', '📋', '📝', '🎓', '📖', '💡'];
+            var html = '';
+            var count = 0;
+
+            for (var i = 0; i < banks.length; i++) {
+                var b = banks[i];
+                if (keyword && b.name.toLowerCase().indexOf(keyword) < 0) continue;
+
+                count++;
+                var cover = covers[i % covers.length];
+                var icon = icons[i % icons.length];
+                var typeLabel = b.type === 'exam' ? '试卷' : b.type === 'bank' ? '题库' : b.type === 'textbook' ? '教材' : '笔记';
+
+                html += '<div class="bank-item" data-id="' + b.id + '">';
+                html += '<div class="bank-cover ' + cover + '">' + icon + '</div>';
+                html += '<div class="bank-info" onclick="selectBankById(\'' + b.id + '\')">';
+                html += '<div class="bank-name">' + b.name + '</div>';
+                html += '<div class="bank-meta">';
+                html += '<span>📝 ' + b.questions.length + ' 题</span>';
+                html += '<span>📂 ' + typeLabel + '</span>';
+                if (b.tags && b.tags.length > 0) html += '<span>🏷️ ' + b.tags.join(', ') + '</span>';
+                html += '</div>';
+                html += '<div class="bank-actions">';
+                html += '<button class="bank-action-btn" onclick="event.stopPropagation();selectBankById(\'' + b.id + '\')">进入题库</button>';
+                html += '<button class="bank-action-btn edit" onclick="event.stopPropagation();editBank(\'' + b.id + '\')">编辑</button>';
+                html += '<button class="bank-action-btn delete" onclick="event.stopPropagation();deleteBank(\'' + b.id + '\')">删除</button>';
+                html += '</div></div>';
+                html += '<div class="bank-arrow" onclick="selectBankById(\'' + b.id + '\')" style="cursor:pointer">›</div></div>';
+            }
+
+            if (count === 0) {
+                html = '<div class="empty-state"><div class="empty-icon">📦</div><div>暂无题库，点击右上角添加</div></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function selectBankById(id) {
+            if (id === 'test-bank') {
+                localStorage.setItem('quiz_bank', JSON.stringify({ name: '测试', count: 15, id: 'test-bank' }));
+                window.location.href = 'index.html';
+                return;
+            }
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === id) {
+                    var b = banks[i];
+                    localStorage.setItem('quiz_bank', JSON.stringify({ name: b.name, count: b.questions.length, id: b.id }));
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+        }
+
+        function deleteBank(id) {
+            if (!confirm('确定删除此题库？删除后不可恢复。')) return;
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = banks.length - 1; i >= 0; i--) {
+                if (banks[i].id === id) banks.splice(i, 1);
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            renderBanks();
+        }
+
+        var currentEditBankId = null;
+        var currentEditQuestionIdx = -1;
+
+        function editBank(id) {
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === id) {
+                    var b = banks[i];
+                    currentEditBankId = id;
+                    document.getElementById('editBankName').value = b.name;
+                    document.getElementById('editBankType').value = b.type || 'exam';
+                    document.getElementById('editBankTags').value = (b.tags || []).join(',');
+                    document.getElementById('editBankDesc').value = b.description || '';
+                    document.getElementById('editQuestionCount').textContent = b.questions.length;
+                    renderEditQuestionList(b.questions);
+                    switchEditTab('info');
+                    document.getElementById('editBankModal').classList.add('show');
+                    break;
+                }
+            }
+        }
+
+        function closeEditBank() {
+            document.getElementById('editBankModal').classList.remove('show');
+            currentEditBankId = null;
+        }
+
+        function switchEditTab(tab) {
+            document.querySelectorAll('.edit-tab').forEach(function(t) { t.classList.remove('active'); });
+            if (tab === 'info') {
+                document.querySelectorAll('.edit-tab')[0].classList.add('active');
+                document.getElementById('editInfoTab').style.display = 'block';
+                document.getElementById('editQuestionsTab').style.display = 'none';
+            } else {
+                document.querySelectorAll('.edit-tab')[1].classList.add('active');
+                document.getElementById('editInfoTab').style.display = 'none';
+                document.getElementById('editQuestionsTab').style.display = 'block';
+            }
+        }
+
+        function renderEditQuestionList(questions) {
+            var html = '';
+            for (var i = 0; i < questions.length; i++) {
+                var q = questions[i];
+                var shortQ = (q.question || '').substring(0, 40) + (q.question.length > 40 ? '...' : '');
+                html += '<div class="edit-q-item" onclick="editQuestion(' + i + ')">';
+                html += '<div class="edit-q-type">' + q.type + '</div>';
+                html += '<div class="edit-q-content">' + shortQ + '</div>';
+                html += '<div class="edit-q-answer">' + q.correct + '</div>';
+                html += '</div>';
+            }
+            document.getElementById('editQuestionList').innerHTML = html;
+        }
+
+        function addNewQuestion() {
+            currentEditQuestionIdx = -1;
+            document.getElementById('editQType').value = '单选题';
+            document.getElementById('editQQuestion').value = '';
+            document.getElementById('editQOptA').value = '';
+            document.getElementById('editQOptB').value = '';
+            document.getElementById('editQOptC').value = '';
+            document.getElementById('editQOptD').value = '';
+            document.getElementById('editQAnswer').value = '';
+            document.getElementById('editQAnalysis').value = '';
+            toggleOptions();
+            document.getElementById('editQuestionModal').classList.add('show');
+        }
+
+        function editQuestion(idx) {
+            currentEditQuestionIdx = idx;
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === currentEditBankId) {
+                    var q = banks[i].questions[idx];
+                    document.getElementById('editQType').value = q.type;
+                    document.getElementById('editQQuestion').value = q.question;
+                    document.getElementById('editQOptA').value = q.options ? (q.options.A || '') : '';
+                    document.getElementById('editQOptB').value = q.options ? (q.options.B || '') : '';
+                    document.getElementById('editQOptC').value = q.options ? (q.options.C || '') : '';
+                    document.getElementById('editQOptD').value = q.options ? (q.options.D || '') : '';
+                    document.getElementById('editQAnswer').value = q.correct;
+                    document.getElementById('editQAnalysis').value = q.analysis || '';
+                    toggleOptions();
+                    document.getElementById('editQuestionModal').classList.add('show');
+                    break;
+                }
+            }
+        }
+
+        function closeEditQuestion() {
+            document.getElementById('editQuestionModal').classList.remove('show');
+        }
+
+        function toggleOptions() {
+            var type = document.getElementById('editQType').value;
+            var showOpts = type !== '判断题';
+            document.getElementById('optAGroup').style.display = showOpts ? 'block' : 'none';
+            document.getElementById('optBGroup').style.display = showOpts ? 'block' : 'none';
+            document.getElementById('optCGroup').style.display = showOpts ? 'block' : 'none';
+            document.getElementById('optDGroup').style.display = showOpts ? 'block' : 'none';
+        }
+
+        function saveEditQuestion() {
+            var type = document.getElementById('editQType').value;
+            var question = document.getElementById('editQQuestion').value.trim();
+            if (!question) { alert('请输入题干'); return; }
+            var answer = document.getElementById('editQAnswer').value.trim();
+            if (!answer) { alert('请输入正确答案'); return; }
+
+            var q = {
+                type: type,
+                question: question,
+                correct: answer,
+                analysis: document.getElementById('editQAnalysis').value.trim()
+            };
+
+            if (type !== '判断题') {
+                q.options = {};
+                var optA = document.getElementById('editQOptA').value.trim();
+                var optB = document.getElementById('editQOptB').value.trim();
+                var optC = document.getElementById('editQOptC').value.trim();
+                var optD = document.getElementById('editQOptD').value.trim();
+                if (optA) q.options.A = optA;
+                if (optB) q.options.B = optB;
+                if (optC) q.options.C = optC;
+                if (optD) q.options.D = optD;
+            }
+
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === currentEditBankId) {
+                    if (currentEditQuestionIdx === -1) {
+                        banks[i].questions.push(q);
+                    } else {
+                        banks[i].questions[currentEditQuestionIdx] = q;
+                    }
+                    break;
+                }
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            closeEditQuestion();
+            editBank(currentEditBankId);
+        }
+
+        function deleteEditQuestion() {
+            if (!confirm('确定删除此题？')) return;
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === currentEditBankId) {
+                    banks[i].questions.splice(currentEditQuestionIdx, 1);
+                    break;
+                }
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            closeEditQuestion();
+            editBank(currentEditBankId);
+        }
+
+        function saveEditBank() {
+            var name = document.getElementById('editBankName').value.trim();
+            if (!name) { alert('请输入题库名称'); return; }
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === currentEditBankId) {
+                    banks[i].name = name;
+                    banks[i].type = document.getElementById('editBankType').value;
+                    var tagsStr = document.getElementById('editBankTags').value.trim();
+                    banks[i].tags = tagsStr ? tagsStr.split(/[,,]/).map(function(t) { return t.trim(); }).filter(function(t) { return t; }) : [];
+                    banks[i].description = document.getElementById('editBankDesc').value.trim();
+                    break;
+                }
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            closeEditBank();
+            renderBanks();
+        }
+
+        function deleteBankFromEdit() {
+            if (!confirm('确定删除此题库？\n\n警告：删除后无法恢复，所有题目数据将丢失！')) return;
+            if (!confirm('再次确认：你真的要删除此题库吗？')) return;
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = banks.length - 1; i >= 0; i--) {
+                if (banks[i].id === currentEditBankId) banks.splice(i, 1);
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            closeEditBank();
+            renderBanks();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('quiz_user');
+            localStorage.removeItem('quiz_bank');
+            localStorage.removeItem('quiz_banks');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

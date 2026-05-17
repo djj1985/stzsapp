@@ -347,15 +347,22 @@
 
         uploadZone.addEventListener('dragover', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             uploadZone.classList.add('dragover');
         });
-        uploadZone.addEventListener('dragleave', function() {
+        uploadZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             uploadZone.classList.remove('dragover');
         });
         uploadZone.addEventListener('drop', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             uploadZone.classList.remove('dragover');
-            addFiles(e.dataTransfer.files);
+            var files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                addFiles(files);
+            }
         });
 
         fileInput.addEventListener('change', function() {

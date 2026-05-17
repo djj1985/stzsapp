@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的错题 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { color: #333; font-size: 17px; font-weight: 600; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-right svg { width: 20px; height: 20px; }
+
+        .dashboard {
+            background: linear-gradient(180deg, #E8533F 0%, #F07B6A 100%);
+            padding: 24px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+        .dash-item { text-align: center; color: #fff; }
+        .dash-num { font-size: 28px; font-weight: 300; }
+        .dash-label { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+        .stats-row {
+            display: flex;
+            padding: 16px;
+            background: #fff;
+            border-bottom: 8px solid #F5F5F5;
+        }
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+        }
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 30px;
+            background: #E8E8E8;
+        }
+        .stat-num { font-size: 22px; font-weight: 600; color: #E8533F; }
+        .stat-num .unit { font-size: 12px; font-weight: 400; color: #999; margin-left: 2px; }
+        .stat-label { font-size: 14px; color: #333; margin-top: 4px; }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            background: #fff;
+            margin-top: 8px;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+        .action-btn.primary { background: #E8533F; color: #fff; }
+        .action-btn.secondary { background: #FFF0ED; color: #E8533F; }
+
+        .filter-tabs {
+            display: flex;
+            padding: 12px 16px;
+            gap: 8px;
+            background: #fff;
+        }
+        .filter-tab {
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+            background: #F5F5F5;
+            cursor: pointer;
+            border: none;
+        }
+        .filter-tab.active { background: #FFF0ED; color: #E8533F; }
+
+        .wrong-item {
+            background: #fff;
+            margin-top: 8px;
+            padding: 16px;
+            cursor: pointer;
+        }
+        .wrong-item:active { background: #f9f9f9; }
+        .wrong-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .wrong-badge { font-size: 11px; background: #FFE8E8; color: #E8533F; padding: 2px 8px; border-radius: 4px; }
+        .wrong-date { font-size: 12px; color: #999; margin-left: auto; }
+        .wrong-text { font-size: 14px; color: #333; line-height: 1.5; margin-bottom: 8px; }
+        .wrong-answer-row { display: flex; gap: 16px; font-size: 12px; }
+        .wrong-answer-row .your { color: #E8533F; }
+        .wrong-answer-row .correct { color: #18C79A; }
+        .wrong-count { font-size: 11px; color: #999; margin-top: 6px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            background: #fff;
+            margin-top: 8px;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-text { font-size: 14px; }
+
+        .content { padding-bottom: 20px; background: #F5F5F5; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="nav-title">我的错题</div>
+        <div class="nav-right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="cursor:pointer" onclick="clearAllMistakes()">
+                <path d="M3 6h18M8 6V4h8v2M5 6v14a2 2 0 002 2h10a2 2 0 002-2V6"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="dash-item">
+            <div class="dash-num" id="totalWrong">0</div>
+            <div class="dash-label">累计错题</div>
+        </div>
+        <div class="dash-item">
+            <div class="dash-num" id="todayWrong">0</div>
+            <div class="dash-label">今日错题</div>
+        </div>
+        <div class="dash-item">
+            <div class="dash-num" id="errorRate">0%</div>
+            <div class="dash-label">错误率</div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button class="action-btn primary" onclick="doMistakePractice()">错题重做</button>
+        <button class="action-btn secondary" onclick="doMistakeExam()">错题考试</button>
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterType(this, 'all')">全部</button>
+        <button class="filter-tab" onclick="filterType(this, '单选题')">单选题</button>
+        <button class="filter-tab" onclick="filterType(this, '多选题')">多选题</button>
+        <button class="filter-tab" onclick="filterType(this, '判断题')">判断题</button>
+    </div>
+
+    <div class="content" id="wrongList"></div>
+
+    <script>
+        var mistakes = JSON.parse(localStorage.getItem('quiz_mistakes') || '[]');
+        var totalAnswered = parseInt(localStorage.getItem('quiz_total_answered') || '0');
+
+        (function init() {
+            var today = new Date().toDateString();
+            var todayCount = 0;
+            for (var i = 0; i < mistakes.length; i++) {
+                if (new Date(mistakes[i].date).toDateString() === today) todayCount++;
+            }
+
+            document.getElementById('totalWrong').textContent = mistakes.length;
+            document.getElementById('todayWrong').textContent = todayCount;
+            document.getElementById('errorRate').textContent = totalAnswered > 0 ? Math.round(mistakes.length / totalAnswered * 100) + '%' : '0%';
+
+            renderList(mistakes);
+        })();
+
+        function renderList(items) {
+            var container = document.getElementById('wrongList');
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">暂无错题，继续保持！</div></div>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < items.length; i++) {
+                var m = items[i];
+                html += '<div class="wrong-item" data-type="' + m.type + '" onclick="viewMistake(' + m.questionId + ')">';
+                html += '<div class="wrong-header">';
+                html += '<span class="wrong-badge">' + m.type + '</span>';
+                html += '<span class="wrong-date">' + m.date + '</span>';
+                html += '</div>';
+                html += '<div class="wrong-text">' + m.question + '</div>';
+                html += '<div class="wrong-answer-row">';
+                html += '<span class="your">你的答案：' + m.userAnswer + '</span>';
+                html += '<span class="correct">正确答案：' + m.correctAnswer + '</span>';
+                html += '</div>';
+                html += '<div class="wrong-count">错 ' + m.wrongCount + ' 次</div>';
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function filterType(el, type) {
+            document.querySelectorAll('.filter-tab').forEach(function(t) { t.classList.remove('active'); });
+            el.classList.add('active');
+            if (type === 'all') {
+                renderList(mistakes);
+            } else {
+                var filtered = [];
+                for (var i = 0; i < mistakes.length; i++) {
+                    if (mistakes[i].type === type) filtered.push(mistakes[i]);
+                }
+                renderList(filtered);
+            }
+        }
+
+        function viewMistake(id) {
+            window.location.href = 'answer.html?mode=review&id=' + id;
+        }
+
+        function doMistakePractice() {
+            if (mistakes.length === 0) { alert('暂无错题'); return; }
+            window.location.href = 'answer.html?mode=mistake-practice';
+        }
+
+        function doMistakeExam() {
+            if (mistakes.length === 0) { alert('暂无错题'); return; }
+            window.location.href = 'answer.html?mode=mistake-exam';
+        }
+
+        function clearAllMistakes() {
+            if (mistakes.length === 0) return;
+            if (confirm('确定要清空所有错题吗？')) {
+                localStorage.removeItem('quiz_mistakes');
+                localStorage.removeItem('quiz_total_answered');
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

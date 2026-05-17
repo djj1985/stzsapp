@@ -1,0 +1,10 @@
+{
+  "appId": "com.quiz.app",
+  "appName": "简约刷题",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true
+  }
+}

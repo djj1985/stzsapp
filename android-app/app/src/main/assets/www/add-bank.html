@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>添加题库 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { font-size: 17px; font-weight: 600; }
+        .nav-right { width: 50px; }
+
+        .content { padding-bottom: 20px; }
+
+        /* Upload zone */
+        .upload-zone {
+            margin: 16px;
+            background: #fff;
+            border: 2px dashed #D0D0D0;
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .upload-zone.dragover { border-color: #2F8CFF; background: #EBF4FF; }
+        .upload-zone svg { width: 48px; height: 48px; color: #2F8CFF; margin-bottom: 12px; }
+        .upload-zone h3 { font-size: 16px; color: #333; margin-bottom: 6px; }
+        .upload-zone p { font-size: 13px; color: #999; }
+        .upload-zone .formats { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+        .upload-zone .format-tag {
+            font-size: 11px; background: #F5F5F5; color: #666; padding: 3px 8px; border-radius: 4px;
+        }
+        .upload-zone svg, .upload-zone h3, .upload-zone p, .upload-zone .formats {
+            pointer-events: none;
+        }
+
+        /* Bank info form */
+        .bank-form {
+            background: #fff;
+            margin: 0 16px;
+            border-radius: 12px;
+            padding: 20px 16px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-label { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 8px; display: block; }
+        .form-input {
+            width: 100%; padding: 12px 14px; border: 1px solid #E8E8E8; border-radius: 10px;
+            font-size: 14px; outline: none; transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: #2F8CFF; }
+        .form-textarea { width: 100%; min-height: 80px; resize: vertical; }
+        .form-hint { font-size: 12px; color: #999; margin-top: 4px; }
+
+        /* File list */
+        .file-list { margin: 0 16px; }
+        .file-item {
+            background: #fff;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .file-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+        }
+        .file-icon.pdf { background: #E8533F; }
+        .file-icon.doc, .file-icon.docx { background: #2F8CFF; }
+        .file-icon.xls, .file-icon.xlsx { background: #18C79A; }
+        .file-icon.txt { background: #666; }
+        .file-icon.ppt, .file-icon.pptx { background: #F5A623; }
+        .file-icon.img { background: #9B59B6; }
+        .file-info { flex: 1; min-width: 0; }
+        .file-name { font-size: 14px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .file-size { font-size: 12px; color: #999; margin-top: 2px; }
+        .file-status { font-size: 12px; color: #2F8CFF; font-weight: 500; }
+        .file-status.done { color: #18C79A; }
+        .file-status.error { color: #E8533F; }
+        .file-remove { color: #999; cursor: pointer; padding: 4px; }
+
+        /* Progress */
+        .progress-bar {
+            width: 100%; height: 6px; background: #E8E8E8; border-radius: 3px; margin-top: 8px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #2F8CFF; border-radius: 3px; transition: width 0.3s;
+        }
+
+        /* Bottom action */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 420px; background: #fff; padding: 12px 16px;
+            border-top: 1px solid #E8E8E8;
+        }
+        .start-parse-btn {
+            width: 100%; padding: 14px; border: none; border-radius: 24px;
+            background: #2F8CFF; color: #fff; font-size: 16px; font-weight: 600;
+            cursor: pointer;
+        }
+        .start-parse-btn:disabled { background: #B0C4DE; cursor: not-allowed; }
+
+        /* Parse modal */
+        .parse-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        .parse-modal.show { display: flex; }
+        .parse-box {
+            background: #fff; border-radius: 16px; padding: 32px 24px;
+            width: 85%; max-width: 340px; text-align: center;
+        }
+        .parse-spinner {
+            width: 48px; height: 48px; border: 4px solid #E8E8E8; border-top-color: #2F8CFF;
+            border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .parse-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .parse-msg { font-size: 14px; color: #666; line-height: 1.6; }
+
+        /* Type selector */
+        .type-selector {
+            display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .type-chip {
+            padding: 8px 16px; border-radius: 20px; font-size: 13px;
+            border: 1px solid #E8E8E8; cursor: pointer; background: #fff;
+        }
+        .type-chip.active { background: #EBF4FF; color: #2F8CFF; border-color: #2F8CFF; }
+
+        /* Tags */
+        .tag-input-wrap {
+            display: flex; flex-wrap: wrap; gap: 6px; padding: 8px;
+            border: 1px solid #E8E8E8; border-radius: 10px; min-height: 44px;
+        }
+        .tag-input-wrap:focus-within { border-color: #2F8CFF; }
+        .tag-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: #EBF4FF; color: #2F8CFF; padding: 4px 10px;
+            border-radius: 12px; font-size: 12px;
+        }
+        .tag-remove { cursor: pointer; font-size: 14px; line-height: 1; }
+        .tag-input-field {
+            border: none; outline: none; flex: 1; min-width: 80px; font-size: 14px; padding: 4px;
+        }
+
+        .hidden { display: none; }
+
+        /* Format guide */
+        .format-guide {
+            background: #fff;
+            margin: 16px;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .format-guide h3 { font-size: 14px; color: #333; margin-bottom: 12px; }
+        .guide-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .guide-item:last-child { border-bottom: none; }
+        .guide-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .guide-icon.pdf { background: #E8533F; }
+        .guide-icon.doc { background: #2F8CFF; }
+        .guide-icon.xls { background: #18C79A; }
+        .guide-icon.txt { background: #666; }
+        .guide-icon.ppt { background: #F5A623; }
+        .guide-icon.img { background: #9B59B6; }
+        .guide-content { flex: 1; font-size: 12px; color: #666; line-height: 1.6; }
+        .guide-title { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+        .guide-desc { font-size: 11px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            返回
+        </div>
+        <div class="nav-title">添加题库</div>
+        <div class="nav-right"></div>
+    </div>
+
+    <div class="content">
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M24 32V16M24 16L18 22M24 16L30 22"/>
+                <path d="M8 32V38C8 39.1 8.9 40 10 40H38C39.1 40 40 39.1 40 38V32"/>
+            </svg>
+            <h3>点击或拖拽文件到此处</h3>
+            <p>支持批量上传，AI 智能识别题型和答案</p>
+            <div class="formats">
+                <span class="format-tag">PDF</span>
+                <span class="format-tag">DOCX</span>
+                <span class="format-tag">DOC</span>
+                <span class="format-tag">XLSX</span>
+                <span class="format-tag">XLS</span>
+                <span class="format-tag">TXT</span>
+                <span class="format-tag">PPTX</span>
+                <span class="format-tag">JPG</span>
+                <span class="format-tag">PNG</span>
+            </div>
+        </div>
+        <input type="file" id="fileInput" class="hidden" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.pptx,.jpg,.jpeg,.png,.bmp">
+
+        <!-- Format guide -->
+        <div class="format-guide">
+            <h3>📖 支持的文件格式</h3>
+            <div class="guide-item">
+                <div class="guide-icon pdf">PDF</div>
+                <div class="guide-content">
+                    <div class="guide-title">PDF 文档</div>
+                    <div class="guide-desc">自动提取文字，支持扫描版 OCR 识别</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon doc">DOC</div>
+                <div class="guide-content">
+                    <div class="guide-title">Word 文档 (.doc/.docx)</div>
+                    <div class="guide-desc">标准格式或表格格式自动识别</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon xls">XLS</div>
+                <div class="guide-content">
+                    <div class="guide-title">Excel 表格 (.xls/.xlsx)</div>
+                    <div class="guide-desc">表头自动映射：题型 | 题干 | 选项 A/B/C/D| 答案 | 解析</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon txt">TXT</div>
+                <div class="guide-content">
+                    <div class="guide-title">TXT 文本</div>
+                    <div class="guide-desc">标准题库格式，题号 + 题干 + 选项 + 答案</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon ppt">PPT</div>
+                <div class="guide-content">
+                    <div class="guide-title">PowerPoint (.pptx)</div>
+                    <div class="guide-desc">从幻灯片提取题目内容</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon img">IMG</div>
+                <div class="guide-content">
+                    <div class="guide-title">图片 (.jpg/.png/.bmp)</div>
+                    <div class="guide-desc">OCR 文字识别，支持手写体</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File list -->
+        <div class="file-list" id="fileList"></div>
+
+        <!-- Bank info form -->
+        <div class="bank-form" id="bankForm" style="margin-top: 16px; display: none;">
+            <div class="form-group">
+                <label class="form-label">题库名称 *</label>
+                <input class="form-input" type="text" id="bankName" placeholder="例如：计算机网络基础">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">题库类型</label>
+                <div class="type-selector" id="typeSelector">
+                    <div class="type-chip active" data-type="exam">正式试卷</div>
+                    <div class="type-chip" data-type="bank">普通题库</div>
+                    <div class="type-chip" data-type="textbook">教材讲义</div>
+                    <div class="type-chip" data-type="notes">学习笔记</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">标签</label>
+                <div class="tag-input-wrap" id="tagWrap">
+                    <input class="tag-input-field" id="tagInput" placeholder="输入标签后按回车">
+                </div>
+                <div class="form-hint">按回车添加标签，点击 × 删除</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">备注</label>
+                <textarea class="form-input form-textarea" id="bankDesc" placeholder="可选，描述题库用途或来源"></textarea>
+            </div>
+        </div>
+
+        <div style="height: 80px;"></div>
+    </div>
+
+    <!-- Bottom action -->
+    <div class="bottom-bar">
+        <button class="start-parse-btn" id="parseBtn" disabled onclick="startParse()">开始智能解析</button>
+    </div>
+
+    <!-- Parse modal -->
+    <div class="parse-modal" id="parseModal">
+        <div class="parse-box">
+            <div class="parse-spinner"></div>
+            <div class="parse-title" id="parseTitle">正在解析文件...</div>
+            <div class="parse-msg" id="parseMsg">AI 正在识别文档结构、提取题目</div>
+        </div>
+    </div>
+
+    <script>
+        var uploadedFiles = [];
+        var tags = [];
+        var selectedType = 'exam';
+
+        // File input
+        var uploadZone = document.getElementById('uploadZone');
+        var fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', function() { fileInput.click(); });
+
+        uploadZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', function() {
+            uploadZone.classList.remove('dragover');
+        });
+        uploadZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            addFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', function() {
+            addFiles(this.files);
+            this.value = '';
+        });
+
+        function addFiles(fileList) {
+            for (var i = 0; i < fileList.length; i++) {
+                var f = fileList[i];
+                var ext = f.name.split('.').pop().toLowerCase();
+                var validExts = ['pdf','doc','docx','xls','xlsx','txt','pptx','jpg','jpeg','png','bmp'];
+                if (validExts.indexOf(ext) < 0) continue;
+                if (f.size > 50 * 1024 * 1024) { alert('文件 ' + f.name + ' 超过 50MB 限制'); continue; }
+                uploadedFiles.push({ file: f, ext: ext, status: 'pending' });
+            }
+            renderFileList();
+            updateParseBtn();
+            if (uploadedFiles.length > 0) {
+                document.getElementById('bankForm').style.display = 'block';
+            }
+        }
+
+        function renderFileList() {
+            var container = document.getElementById('fileList');
+            if (uploadedFiles.length === 0) { container.innerHTML = ''; return; }
+
+            var html = '';
+            for (var i = 0; i < uploadedFiles.length; i++) {
+                var f = uploadedFiles[i];
+                var iconClass = f.ext === 'pdf' ? 'pdf' :
+                    (f.ext === 'doc' || f.ext === 'docx') ? 'docx' :
+                    (f.ext === 'xls' || f.ext === 'xlsx') ? 'xlsx' :
+                    (f.ext === 'txt') ? 'txt' :
+                    (f.ext === 'ppt' || f.ext === 'pptx') ? 'pptx' : 'img';
+                var sizeStr = f.file.size < 1024*1024 ? (f.file.size/1024).toFixed(1) + 'KB' : (f.file.size/(1024*1024)).toFixed(1) + 'MB';
+                var statusText = f.status === 'pending' ? '等待解析' : f.status === 'parsing' ? '解析中...' : f.status === 'done' ? '已就绪' : '解析失败';
+                var statusClass = f.status === 'done' ? 'done' : f.status === 'error' ? 'error' : '';
+
+                html += '<div class="file-item">';
+                html += '<div class="file-icon ' + iconClass + '">' + f.ext.toUpperCase() + '</div>';
+                html += '<div class="file-info">';
+                html += '<div class="file-name">' + f.file.name + '</div>';
+                html += '<div class="file-size">' + sizeStr + ' <span class="file-status ' + statusClass + '">' + statusText + '</span></div>';
+                html += '</div>';
+                html += '<div class="file-remove" onclick="removeFile(' + i + ')">×</div>';
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function removeFile(idx) {
+            uploadedFiles.splice(idx, 1);
+            renderFileList();
+            updateParseBtn();
+            if (uploadedFiles.length === 0) {
+                document.getElementById('bankForm').style.display = 'none';
+            }
+        }
+
+        function updateParseBtn() {
+            document.getElementById('parseBtn').disabled = uploadedFiles.length === 0;
+        }
+
+        // Type selector
+        document.querySelectorAll('.type-chip').forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.type-chip').forEach(function(c) { c.classList.remove('active'); });
+                chip.classList.add('active');
+                selectedType = chip.dataset.type;
+            });
+        });
+
+        // Tags
+        var tagInput = document.getElementById('tagInput');
+        var tagWrap = document.getElementById('tagWrap');
+        tagInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                e.preventDefault();
+                var tag = this.value.trim();
+                if (tags.indexOf(tag) < 0) {
+                    tags.push(tag);
+                    renderTags();
+                }
+                this.value = '';
+            }
+        });
+
+        function renderTags() {
+            var html = '';
+            for (var i = 0; i < tags.length; i++) {
+                html += '<span class="tag-pill">' + tags[i] + '<span class="tag-remove" onclick="removeTag(' + i + ')">×</span></span>';
+            }
+            html += '<input class="tag-input-field" id="tagInput" placeholder="输入标签后按回车">';
+            tagWrap.innerHTML = html;
+            document.getElementById('tagInput').addEventListener('keydown', tagInput.onkeydown);
+        }
+
+        function removeTag(idx) {
+            tags.splice(idx, 1);
+            renderTags();
+        }
+
+        // Parse
+        function startParse() {
+            var name = document.getElementById('bankName').value.trim();
+            if (!name) {
+                document.getElementById('bankName').focus();
+                alert('请输入题库名称');
+                return;
+            }
+
+            var modal = document.getElementById('parseModal');
+            modal.classList.add('show');
+            document.getElementById('parseTitle').textContent = '正在解析文件...';
+            document.getElementById('parseMsg').textContent = 'AI 正在识别文档结构、提取题目';
+
+            parseAllFiles(function(questions) {
+                if (questions.length === 0) {
+                    modal.classList.remove('show');
+                    alert('未能从文件中识别到有效题目，请检查文件格式是否正确。');
+                    return;
+                }
+
+                document.getElementById('parseTitle').textContent = '解析完成！';
+                document.getElementById('parseMsg').textContent = '共提取 ' + questions.length + ' 道题目，正在保存...';
+
+                setTimeout(function() {
+                    saveBank(name, questions, function(bankId) {
+                        modal.classList.remove('show');
+                        window.location.href = 'bank-detail.html?id=' + bankId;
+                    });
+                }, 500);
+            });
+        }
+
+        // ============ PARSE ENGINE ============
+
+        function parseAllFiles(callback) {
+            var allQuestions = [];
+            var pending = uploadedFiles.length;
+            if (pending === 0) { callback([]); return; }
+
+            for (var i = 0; i < uploadedFiles.length; i++) {
+                (function(idx) {
+                    uploadedFiles[idx].status = 'parsing';
+                    renderFileList();
+
+                    // Set timeout to ensure callback is called
+                    var timeoutCalled = false;
+                    var timeout = setTimeout(function() {
+                        if (timeoutCalled) return;
+                        timeoutCalled = true;
+                        console.error('Parse timeout for file:', uploadedFiles[idx].file.name);
+                        uploadedFiles[idx].status = 'error';
+                        renderFileList();
+                        pending--;
+                        if (pending === 0) callback(allQuestions);
+                    }, 60000); // 60 second timeout per file
+
+                    parseFile(uploadedFiles[idx], function(questions) {
+                        if (timeoutCalled) return;
+                        timeoutCalled = true;
+                        clearTimeout(timeout);
+                        
+                        if (questions.length > 0) {
+                            uploadedFiles[idx].status = 'done';
+                            allQuestions = allQuestions.concat(questions);
+                        } else {
+                            uploadedFiles[idx].status = 'error';
+                        }
+                        renderFileList();
+                        pending--;
+                        if (pending === 0) callback(allQuestions);
+                    });
+                })(i);
+            }
+        }
+
+        function parseFile(fileObj, callback) {
+            var f = fileObj.file;
+            var ext = fileObj.ext;
+
+            if (ext === 'txt') {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    callback(parseText(e.target.result));
+                };
+                reader.readAsText(f);
+            } else if (ext === 'pdf') {
+                parsePDF(f, callback);
+            } else if (ext === 'doc' || ext === 'docx') {
+                parseDOCX(f, callback, ext === 'doc');
+            } else if (ext === 'xls' || ext === 'xlsx') {
+                parseXLSX(f, callback);
+            } else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png' || ext === 'bmp') {
+                parseImage(f, callback);
+            } else if (ext === 'pptx') {
+                parsePPTX(f, callback);
+            } else {
+                callback([]);
+            }
+        }
+
+        // Text parser
+        function parseText(text) {
+            return extractQuestions(text);
+        }
+
+        // PDF parser
+        function parsePDF(file, callback) {
+            loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', function() {
+                if (typeof pdfjsLib === 'undefined') {
+                    console.error('PDF.js not loaded');
+                    callback([]);
+                    return;
+                }
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        var typedarray = new Uint8Array(e.target.result);
+                        pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
+                            var textParts = [];
+                            var pagesLoaded = 0;
+                            var totalPages = pdf.numPages;
+                            
+                            if (totalPages === 0) {
+                                callback([]);
+                                return;
+                            }
+                            
+                            for (var i = 1; i <= totalPages; i++) {
+                                pdf.getPage(i).then(function(page) {
+                                    page.getTextContent().then(function(content) {
+                                        var pageText = content.items.map(function(item) { return item.str; }).join(' ');
+                                        textParts.push(pageText);
+                                        pagesLoaded++;
+                                        if (pagesLoaded === totalPages) {
+                                            var result = extractQuestions(textParts.join('\n'));
+                                            callback(result);
+                                        }
+                                    }).catch(function(err) {
+                                        console.error('Error reading page:', err);
+                                        if (pagesLoaded === totalPages - 1) callback([]);
+                                    });
+                                }).catch(function(err) {
+                                    console.error('Error getting page:', err);
+                                    pagesLoaded++;
+                                    if (pagesLoaded === totalPages) callback([]);
+                                });
+                            }
+                        }).catch(function(err) {
+                            console.error('Error loading PDF:', err);
+                            callback([]);
+                        });
+                    } catch(err) {
+                        console.error('Error reading file:', err);
+                        callback([]);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error');
+                    callback([]);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // DOCX parser
+        function parseDOCX(file, callback, isOldDoc) {
+            if (isOldDoc) {
+                alert('不支持 .doc 格式，请将文件另存为 .docx 格式后再上传。\n\n操作方式：用 Word 打开文件 → 文件 → 另存为 → 选择 "Word 文档 (*.docx)"');
+                callback([]);
+                return;
+            }
+            
+            loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', function() {
+                if (typeof mammoth === 'undefined') {
+                    console.error('Mammoth.js not loaded');
+                    callback([]);
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        mammoth.extractRawText({ arrayBuffer: e.target.result }).then(function(result) {
+                            var text = result.value;
+                            var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l; });
+                            if (lines.length > 0 && lines[0].indexOf(',') >= 0 && lines[0].indexOf('题型') >= 0) {
+                                callback(parseCSVDocx(lines));
+                            } else {
+                                callback(extractQuestions(text));
+                            }
+                        }).catch(function(err) {
+                            console.error('Mammoth extraction error:', err);
+                            callback([]);
+                        });
+                    } catch(err) {
+                        console.error('DOCX parse error:', err);
+                        callback([]);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error for DOCX');
+                    callback([]);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+        
+        function parseCSVDocx(lines) {
+            var questions = [];
+            var headerMap = {};
+            var headers = lines[0].split(',');
+            
+            for (var col = 0; col < headers.length; col++) {
+                var cell = headers[col].trim();
+                if (cell.indexOf('题型') === 0 || cell.indexOf('题目类型') === 0) headerMap.type = col;
+                else if (cell.indexOf('题干') === 0 || cell.indexOf('题目') === 0 || cell.indexOf('试题') === 0) headerMap.question = col;
+                else if (/^选项\s*([A-Ea-e])$/.test(cell)) headerMap['option' + cell.match(/^选项\s*([A-Ea-e])$/)[1].toUpperCase()] = col;
+                else if (cell.indexOf('答案') === 0 || cell.indexOf('正确') === 0 || cell.indexOf('标准') === 0) headerMap.answer = col;
+                else if (cell.indexOf('解析') === 0 || cell.indexOf('解释') === 0) headerMap.analysis = col;
+            }
+            
+            for (var i = 1; i < lines.length; i++) {
+                var row = lines[i].split(',');
+                if (row.length < 3) continue;
+                
+                var qType = '', qText = '';
+                if (headerMap.question !== undefined && row[headerMap.question]) {
+                    qText = row[headerMap.question].trim();
+                }
+                if (headerMap.type !== undefined && row[headerMap.type]) {
+                    qType = row[headerMap.type].trim();
+                }
+                
+                if (!qText) continue;
+                
+                var q = {
+                    id: Date.now() + Math.random(),
+                    type: qType || '单选题',
+                    question: qText.replace(/^(单选题 | 多选题 | 判断题|[一二三四五六七八九十]+[、.]\s*)/, ''),
+                    options: {},
+                    correct: '',
+                    analysis: ''
+                };
+                
+                ['A','B','C','D'].forEach(function(letter) {
+                    var optKey = 'option' + letter;
+                    if (headerMap[optKey] !== undefined && row[headerMap[optKey]]) {
+                        q.options[letter] = row[headerMap[optKey]].trim();
+                    }
+                });
+                
+                if (headerMap.answer !== undefined && row[headerMap.answer]) {
+                    var ansCell = row[headerMap.answer].trim();
+                    var ansMatch = ansCell.match(/^(?:答案 | 正确答案 | 标准答案)?\s*[:：=\s]*([A-D√×]+)/i);
+                    if (ansMatch) q.correct = normalizeAnswer(ansMatch[1]);
+                    else if (/^[A-D√×]{1,4}$/.test(ansCell)) q.correct = normalizeAnswer(ansCell);
+                }
+                
+                if (headerMap.analysis !== undefined && row[headerMap.analysis]) {
+                    q.analysis = row[headerMap.analysis].trim();
+                }
+                
+                if (q.question && q.correct && Object.keys(q.options).length > 0) {
+                    if (q.type === '判断题') q.options = { A: '正确', B: '错误' };
+                    questions.push(q);
+                }
+            }
+            return questions;
+        }
+
+        // XLSX parser
+        function parseXLSX(file, callback) {
+            loadScript('https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js', function() {
+                if (typeof XLSX === 'undefined') {
+                    console.error('SheetJS not loaded');
+                    callback([]);
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        var workbook = XLSX.read(e.target.result, { type: 'array' });
+                        var structured = parseXLSXStructured(workbook);
+                        if (structured.length > 0) {
+                            callback(structured);
+                        } else {
+                            var allText = '';
+                            for (var i = 0; i < workbook.SheetNames.length; i++) {
+                                var sheet = workbook.Sheets[workbook.SheetNames[i]];
+                                allText += XLSX.utils.sheet_to_text(sheet) + '\n';
+                            }
+                            callback(extractQuestions(allText));
+                        }
+                    } catch(err) {
+                        console.error('XLSX parse error:', err);
+                        callback([]);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error for XLSX');
+                    callback([]);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function parseXLSXStructured(workbook) {
+            var questions = [];
+            for (var s = 0; s < workbook.SheetNames.length; s++) {
+                var sheet = workbook.Sheets[workbook.SheetNames[s]];
+                var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                var headerMap = {};
+                var dataStartRow = 0;
+                
+                if (rows.length > 0) {
+                    var firstRow = rows[0];
+                    for (var col = 0; col < firstRow.length; col++) {
+                        var cell = String(firstRow[col] || '').trim();
+                        if (cell.indexOf('题型') === 0 || cell.indexOf('题目类型') === 0) headerMap.type = col;
+                        else if (cell.indexOf('题干') === 0 || cell.indexOf('题目') === 0 || cell.indexOf('试题') === 0) headerMap.question = col;
+                        else if (/^选项\s*([A-Ea-e])$/.test(cell)) headerMap['option' + cell.match(/^选项\s*([A-Ea-e])$/)[1].toUpperCase()] = col;
+                        else if (cell.indexOf('答案') === 0 || cell.indexOf('正确') === 0 || cell.indexOf('标准') === 0) headerMap.answer = col;
+                        else if (cell.indexOf('解析') === 0 || cell.indexOf('解释') === 0) headerMap.analysis = col;
+                    }
+                    if (Object.keys(headerMap).length >= 2) dataStartRow = 1;
+                }
+                
+                for (var i = dataStartRow; i < rows.length; i++) {
+                    var row = rows[i];
+                    if (!row || row.length === 0) continue;
+                    
+                    var qType = '', qText = '';
+                    if (headerMap.question !== undefined && row[headerMap.question]) {
+                        qText = String(row[headerMap.question]).trim();
+                    } else if (headerMap.type !== undefined && row[headerMap.type]) {
+                        qType = String(row[headerMap.type]).trim();
+                        if (row[headerMap.type + 1]) qText = String(row[headerMap.type + 1]).trim();
+                    } else {
+                        var firstCell = String(row[0]).trim();
+                        if (/(?:^|\s)(单选题 | 多选题 | 判断题)(?:\s|$)/.test(firstCell)) {
+                            qType = RegExp.$1;
+                            qText = firstCell.replace(/^(单选题 | 多选题 | 判断题)[\s:：]*/, '');
+                        } else {
+                            qText = firstCell;
+                        }
+                    }
+                    
+                    if (!qText || !qText.trim()) continue;
+                    
+                    var q = {
+                        id: Date.now() + Math.random(),
+                        type: qType || '单选题',
+                        question: qText.replace(/^(单选题 | 多选题 | 判断题 |[一二三四五六七八九十]+[、.]\s*)/, ''),
+                        options: {},
+                        correct: '',
+                        analysis: ''
+                    };
+                    
+                    ['A','B','C','D'].forEach(function(letter, idx) {
+                        var optKey = 'option' + letter;
+                        if (headerMap[optKey] !== undefined && row[headerMap[optKey]]) {
+                            var optVal = String(row[headerMap[optKey]]).trim().replace(/^[A-Ea-e][.、:\s]*/, '');
+                            if (optVal) q.options[letter] = optVal;
+                        }
+                    });
+                    
+                    if (headerMap.answer !== undefined && row[headerMap.answer]) {
+                        var ansCell = String(row[headerMap.answer]).trim();
+                        var ansMatch = ansCell.match(/^(?:答案 | 正确答案 | 标准答案)?\s*[:：=\s]*([A-D√×]+)/i);
+                        if (ansMatch) q.correct = normalizeAnswer(ansMatch[1]);
+                        else if (/^[A-D√×]{1,4}$/.test(ansCell)) q.correct = normalizeAnswer(ansCell);
+                    }
+                    
+                    if (headerMap.analysis !== undefined && row[headerMap.analysis]) {
+                        q.analysis = String(row[headerMap.analysis]).trim();
+                    }
+                    
+                    if (q.question && q.correct && (Object.keys(q.options).length > 0 || q.type === '判断题')) {
+                        if (q.type === '判断题') q.options = { A: '正确', B: '错误' };
+                        questions.push(q);
+                    }
+                }
+            }
+            return questions;
+        }
+
+        // Image OCR
+        function parseImage(file, callback) {
+            loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', function() {
+                if (typeof Tesseract === 'undefined') {
+                    console.error('Tesseract.js not loaded');
+                    callback([]);
+                    return;
+                }
+                Tesseract.recognize(file, 'chi_sim+eng', {
+                    logger: function(m) {
+                        if (m.status === 'recognizing text') {
+                            document.getElementById('parseMsg').textContent = 'OCR 识别中... ' + Math.round(m.progress * 100) + '%';
+                        }
+                    }
+                }).then(function(result) {
+                    callback(extractQuestions(result.data.text));
+                }).catch(function(err) {
+                    console.error('OCR error:', err);
+                    callback([]);
+                });
+            });
+        }
+
+        // PPTX parser
+        function parsePPTX(file, callback) {
+            loadScript('https://cdn.jsdelivr.net/npm/pptx2json@0.1.3/dist/pptx2json.min.js', function() {
+                if (typeof Pptx2json === 'undefined') {
+                    console.error('Pptx2json not loaded');
+                    fallbackPptxParse(file, callback);
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        var pptx = new Pptx2json();
+                        pptx.load(e.target.result);
+                        var slides = pptx.parse();
+                        var text = '';
+                        for (var i = 0; i < slides.length; i++) {
+                            if (slides[i].texts) {
+                                for (var j = 0; j < slides[i].texts.length; j++) {
+                                    text += slides[i].texts[j] + ' ';
+                                }
+                            }
+                        }
+                        callback(extractQuestions(text));
+                    } catch(err) {
+                        console.error('PPTX parse error:', err);
+                        fallbackPptxParse(file, callback);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error for PPTX');
+                    fallbackPptxParse(file, callback);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function fallbackPptxParse(file, callback) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var text = new TextDecoder('utf-8', { fatal: false }).decode(e.target.result);
+                    callback(extractQuestions(text));
+                } catch(err) {
+                    console.error('Fallback PPTX error:', err);
+                    callback([]);
+                }
+            };
+            reader.onerror = function() {
+                console.error('FileReader error for fallback PPTX');
+                callback([]);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Question extraction engine
+        function extractQuestions(text) {
+            var questions = [];
+            var questionMap = {};
+            text = text.replace(/\r\n/g, '\n').replace(/\t/g, ' ');
+
+            var blocks = [];
+            var lines = text.split('\n');
+            var currentBlock = null;
+
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i].trim();
+                if (!line) continue;
+
+                if (line.indexOf('|') === 0) continue;
+                if (/^-[-○]+$/.test(line)) continue;
+                if (/^第 [一二三四五六七八九十]+[题部分章]/.test(line)) continue;
+                if (/^[一二三四五六七八九十]+[、.]\s*[填空选择判断问答综合]/.test(line)) continue;
+                if (/^---/.test(line)) continue;
+                if (/^考试日期|^姓名|^单位|^职名/.test(line)) continue;
+
+                var leadingAns = '';
+                var cleanLine = line;
+                var leadingParenMatch = line.match(/^[（(]([A-Da-d√× ×]*)[）)]\s*/);
+                if (leadingParenMatch) {
+                    leadingAns = leadingParenMatch[1].replace(/\s/g, '').toUpperCase();
+                    cleanLine = line.substring(leadingParenMatch[0].length);
+                }
+
+                var qMatch = cleanLine.match(/^(\d+)[.、]\s*(.*)/);
+
+                if (qMatch) {
+                    if (currentBlock) blocks.push(currentBlock);
+                    currentBlock = {
+                        number: parseInt(qMatch[1]),
+                        answerPrefix: leadingAns,
+                        content: qMatch[2] || '',
+                        isJudge: leadingParenMatch !== null
+                    };
+                } else if (currentBlock) {
+                    currentBlock.content += '\n' + line;
+                }
+            }
+            if (currentBlock) blocks.push(currentBlock);
+
+            for (var bi = 0; bi < blocks.length; bi++) {
+                var block = blocks[bi];
+                var result = parseBlock(block.content, block.answerPrefix, block.isJudge);
+
+                if (result && result.question && result.question.length >= 3 && result.type !== '未知') {
+                    var normBody = result.question.replace(/[（(][ ）]*[）)]/g, '')
+                                                  .replace(/\s+/g, ' ')
+                                                  .substring(0, 60);
+
+                    if (questionMap[normBody]) {
+                        var existing = questionMap[normBody];
+                        if (result.correct && !existing.correct) existing.correct = result.correct;
+                        if (Object.keys(result.options).length > Object.keys(existing.options).length) {
+                            existing.options = result.options;
+                        }
+                        if (result.question.length > existing.question.length) existing.question = result.question;
+                    } else {
+                        questionMap[normBody] = {
+                            id: Date.now() + Math.random() + bi,
+                            type: result.type,
+                            question: result.question,
+                            options: result.options,
+                            correct: result.correct,
+                            analysis: result.analysis || ''
+                        };
+                    }
+                }
+            }
+
+            for (var key in questionMap) {
+                var q = questionMap[key];
+                if ((q.type === '单选题' || q.type === '多选题') && Object.keys(q.options).length > 0) {
+                    questions.push(q);
+                } else if (q.type === '判断题') {
+                    q.options = { A: '正确', B: '错误' };
+                    questions.push(q);
+                }
+            }
+
+            return questions;
+        }
+
+        function parseBlock(raw, answerPrefix, isJudge) {
+            var lines = raw.split('\n');
+            var question = '';
+            var options = {};
+            var answer = (answerPrefix || '').replace(/^[\s（()]+$/, '');
+            var analysis = '';
+
+            var firstLine = lines[0] ? lines[0].trim() : '';
+            var inlineOptCount = countInlineOptions(firstLine);
+
+            if (inlineOptCount >= 2) {
+                var parsed = parseInlineOptions(firstLine, answerPrefix);
+                question = parsed.body;
+                options = parsed.options;
+                answer = parsed.answer;
+
+                for (var i = 1; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    var m = line.match(/^答案\s*[:：=\s]\s*([A-D√×]+)/);
+                    if (m && !answer) answer = normalizeAnswer(m[1]);
+                    var am = line.match(/^解析\s*[:：=\s]\s*(.*)/);
+                    if (am) analysis = am[1].trim();
+                }
+            } else {
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i].trim();
+                    if (!line) continue;
+                    if (/^答案\s*$/.test(line)) continue;
+
+                    var optMatch = line.match(/^([A-F])[.、]\s*(.*)/);
+                    if (optMatch) {
+                        options[optMatch[1]] = optMatch[2].trim();
+                        continue;
+                    }
+
+                    var ansMatch = line.match(/^(?:答案 | 正确答案)\s*[:：=\s]\s*([A-D√×]+)/);
+                    if (ansMatch) {
+                        if (!answer) answer = normalizeAnswer(ansMatch[1]);
+                        continue;
+                    }
+
+                    var analysisMatch = line.match(/^(?:解析 | 答案解析)\s*[:：=\s]\s*(.*)/);
+                    if (analysisMatch) {
+                        analysis = analysisMatch[1].trim();
+                        continue;
+                    }
+
+                    question += (question ? ' ' : '') + line;
+                }
+            }
+
+            if (!answer) {
+                var parensMatch = question.match(/[（(]([A-Da-d√× ×]+)[）)]/);
+                if (parensMatch) {
+                    answer = normalizeAnswer(parensMatch[1].replace(/\s/g, ''));
+                    question = question.replace(/[（(][A-Da-d√× ×]+[）)]/g, '（ ）');
+                }
+            }
+
+            question = question.replace(/\s+/g, ' ').trim();
+            var type = detectType(question, options, isJudge);
+
+            return {
+                question: question,
+                options: options,
+                correct: answer,
+                type: type,
+                analysis: analysis
+            };
+        }
+
+        function countInlineOptions(line) {
+            var count = 0;
+            for (var i = 0; i < line.length; i++) {
+                if (/[A-F]/.test(line[i]) && i + 1 < line.length) {
+                    if ('.、:：'.indexOf(line[i + 1]) >= 0) count++;
+                }
+            }
+            return count;
+        }
+
+        function parseInlineOptions(line, answerPrefix) {
+            var options = {};
+            var optionPositions = [];
+
+            for (var i = 0; i < line.length; i++) {
+                if (/[A-F]/.test(line[i]) && i + 1 < line.length) {
+                    if ('.、:：'.indexOf(line[i + 1]) >= 0) {
+                        optionPositions.push({ index: i, letter: line[i] });
+                    }
+                }
+            }
+
+            if (optionPositions.length === 0) {
+                return { body: line, options: {}, answer: answerPrefix || '' };
+            }
+
+            var body = line.substring(0, optionPositions[0].index).trim();
+
+            for (var i = 0; i < optionPositions.length; i++) {
+                var pos = optionPositions[i];
+                var start = pos.index + 2;
+                var end = (i + 1 < optionPositions.length) ? optionPositions[i + 1].index : line.length;
+                var optText = line.substring(start, end).trim();
+                if (optText.length > 0) options[pos.letter] = optText;
+            }
+
+            var answer = answerPrefix || '';
+            var parensMatch = body.match(/[（(]([A-Da-d√× ×]+)[）)]/);
+            if (parensMatch && !answer) {
+                answer = normalizeAnswer(parensMatch[1].replace(/\s/g, ''));
+                body = body.replace(/[（(][A-Da-d√× ×]+[）)]/g, '（ ）');
+            }
+
+            body = body.replace(/\s+/g, ' ').trim();
+            return { body: body, options: options, answer: answer };
+        }
+
+        function normalizeAnswer(ans) {
+            if (!ans) return '';
+            ans = ans.toUpperCase().trim();
+            if (ans === '√' || ans === '正确' || ans === '对' || ans === 'T') return 'A';
+            if (ans === '×' || ans === '错' || ans === '错误' || ans === 'F') return 'B';
+            return ans;
+        }
+
+        function detectType(text, options, isJudge) {
+            if (!text) return '未知';
+            if (text.indexOf('多选') >= 0) return '多选题';
+            if (text.indexOf('哪些') >= 0 || text.indexOf('至少') >= 0) return '多选题';
+            if (isJudge) return '判断题';
+            if (text.indexOf('判断') >= 0) return '判断题';
+            if (!options || Object.keys(options).length === 0) {
+                if (/[（(]\s*[）)]/.test(text)) return '判断题';
+                return '未知';
+            }
+            return '单选题';
+        }
+
+        // Script loader with timeout and error handling
+        function loadScript(url, callback) {
+            if (document.querySelector('script[src="' + url + '"]')) {
+                callback();
+                return;
+            }
+            var s = document.createElement('script');
+            s.src = url;
+            var loaded = false;
+            s.onload = function() {
+                loaded = true;
+                callback();
+            };
+            s.onerror = function() {
+                loaded = true;
+                console.error('Failed to load script:', url);
+                callback();
+            };
+            document.head.appendChild(s);
+            
+            // Timeout after 15 seconds
+            setTimeout(function() {
+                if (!loaded) {
+                    console.error('Script load timeout:', url);
+                    document.head.removeChild(s);
+                    callback();
+                }
+            }, 15000);
+        }
+
+        // Save bank
+        function saveBank(name, questions, callback) {
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            var bank = {
+                id: 'bank_' + Date.now(),
+                name: name,
+                type: selectedType,
+                tags: tags,
+                description: document.getElementById('bankDesc').value,
+                questions: questions,
+                createdAt: new Date().toLocaleString(),
+                fileCount: uploadedFiles.length
+            };
+            banks.push(bank);
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            
+            localStorage.setItem('quiz_bank', JSON.stringify({
+                name: name,
+                count: questions.length,
+                id: bank.id
+            }));
+            
+            callback(bank.id);
+        }
+    </script>
+</body>
+</html>

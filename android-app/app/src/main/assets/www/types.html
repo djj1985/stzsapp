@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>题型练习 - 简约刷题</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            color: #333;
+        }
+        .nav-bar {
+            height: 50px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid #E8E8E8;
+        }
+        .nav-back { color: #333; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+        .nav-back svg { width: 20px; height: 20px; }
+        .nav-title { font-size: 17px; font-weight: 600; }
+        .type-card {
+            background: #fff;
+            margin-top: 8px;
+            padding: 20px 16px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .type-card:active { background: #f9f9f9; }
+        .type-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-right: 14px; flex-shrink: 0;
+        }
+        .type-icon.single { background: #EBF4FF; color: #2F8CFF; }
+        .type-icon.multi { background: #FFF0ED; color: #E8533F; }
+        .type-icon.judge { background: #F0FFF4; color: #18C79A; }
+        .type-info { flex: 1; }
+        .type-name { font-size: 16px; font-weight: 600; color: #333; }
+        .type-desc { font-size: 13px; color: #999; margin-top: 4px; }
+        .type-count { font-size: 14px; color: #2F8CFF; font-weight: 500; }
+        .type-arrow { color: #ccc; margin-left: 8px; }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <div class="nav-back" onclick="history.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            返回
+        </div>
+        <div class="nav-title">题型练习</div>
+        <div style="width:50px"></div>
+    </div>
+
+    <div id="typeList"></div>
+
+    <script>
+        var bank = null;
+        var bankQuestions = [];
+
+        (function init() {
+            // Get bank from URL or localStorage
+            var params = new URLSearchParams(window.location.search);
+            var bankId = params.get('bank');
+            
+            if (bankId) {
+                var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                for (var i = 0; i < banks.length; i++) {
+                    if (banks[i].id === bankId) {
+                        bank = banks[i];
+                        bankQuestions = bank.questions;
+                        break;
+                    }
+                }
+            }
+            
+            if (!bank) {
+                bank = JSON.parse(localStorage.getItem('quiz_bank') || 'null');
+                if (bank && bank.id) {
+                    var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+                    for (var i = 0; i < banks.length; i++) {
+                        if (banks[i].id === bank.id) {
+                            bank = banks[i];
+                            bankQuestions = bank.questions;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (!bank || !bankQuestions) {
+                document.getElementById('typeList').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">请先选择或创建题库</div></div>';
+                return;
+            }
+            
+            // Count by type
+            var singleCount = 0, multiCount = 0, judgeCount = 0;
+            for (var i = 0; i < bankQuestions.length; i++) {
+                var q = bankQuestions[i];
+                if (q.type === '单选题') singleCount++;
+                else if (q.type === '多选题') multiCount++;
+                else if (q.type === '判断题') judgeCount++;
+            }
+            
+            var html = '';
+            if (singleCount > 0) {
+                html += '<div class="type-card" onclick="goType(\'single\')">';
+                html += '<div class="type-icon single">单</div>';
+                html += '<div class="type-info">';
+                html += '<div class="type-name">单选题</div>';
+                html += '<div class="type-desc">四选一，每题只有一个正确答案</div>';
+                html += '</div>';
+                html += '<div class="type-count">' + singleCount + ' 题</div>';
+                html += '<div class="type-arrow">›</div>';
+                html += '</div>';
+            }
+            if (multiCount > 0) {
+                html += '<div class="type-card" onclick="goType(\'multi\')">';
+                html += '<div class="type-icon multi">多</div>';
+                html += '<div class="type-info">';
+                html += '<div class="type-name">多选题</div>';
+                html += '<div class="type-desc">至少两个正确选项，少选得部分分</div>';
+                html += '</div>';
+                html += '<div class="type-count">' + multiCount + ' 题</div>';
+                html += '<div class="type-arrow">›</div>';
+                html += '</div>';
+            }
+            if (judgeCount > 0) {
+                html += '<div class="type-card" onclick="goType(\'judge\')">';
+                html += '<div class="type-icon judge">判</div>';
+                html += '<div class="type-info">';
+                html += '<div class="type-name">判断题</div>';
+                html += '<div class="type-desc">判断对错，快速检验知识掌握度</div>';
+                html += '</div>';
+                html += '<div class="type-count">' + judgeCount + ' 题</div>';
+                html += '<div class="type-arrow">›</div>';
+                html += '</div>';
+            }
+            if (singleCount === 0 && multiCount === 0 && judgeCount === 0) {
+                html = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">暂无题目</div></div>';
+            }
+            document.getElementById('typeList').innerHTML = html;
+        })();
+
+        function goType(type) {
+            var url = 'answer.html?mode=type&type=' + type;
+            if (bank && bank.id) url += '&bank=' + bank.id;
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>
