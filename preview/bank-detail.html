@@ -144,6 +144,10 @@
         </div>
         <div class="nav-title" id="navTitle">题库详情</div>
         <div class="nav-actions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="showEditBank()" title="编辑题库">
+                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="showExport()">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
             </svg>
@@ -235,6 +239,36 @@
                 导出 TXT 文本
             </button>
             <button class="export-cancel" onclick="closeExport()">取消</button>
+        </div>
+    </div>
+
+    <!-- Edit bank modal -->
+    <div class="edit-modal" id="editBankModal">
+        <div class="edit-sheet">
+            <div class="edit-title">编辑题库 <span class="edit-close" onclick="closeEditBank()">&times;</span></div>
+            <div class="edit-group">
+                <div class="edit-label">题库名称 *</div>
+                <input class="edit-input" id="editBankName" placeholder="请输入题库名称">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">题库类型</div>
+                <select class="edit-input" id="editBankType">
+                    <option value="exam">正式试卷</option>
+                    <option value="bank">普通题库</option>
+                    <option value="textbook">教材讲义</option>
+                    <option value="notes">学习笔记</option>
+                </select>
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">标签（用逗号分隔）</div>
+                <input class="edit-input" id="editBankTags" placeholder="如：数学，代数，高一">
+            </div>
+            <div class="edit-group">
+                <div class="edit-label">备注</div>
+                <textarea class="edit-input edit-textarea" id="editBankDesc" placeholder="可选，描述题库用途或来源"></textarea>
+            </div>
+            <button class="edit-save" onclick="saveEditBank()">保存修改</button>
+            <button class="edit-delete" onclick="deleteBank()">删除此题库</button>
         </div>
     </div>
 
@@ -348,30 +382,49 @@
         }
 
         function closeEdit() { document.getElementById('editModal').classList.remove('show'); }
-
         function saveEdit() {
-            var q = bank.questions[currentEditIdx];
-            q.type = document.getElementById('editType').value;
-            q.question = document.getElementById('editQuestion').value;
-            q.options = {
-                A: document.getElementById('editOptA').value,
-                B: document.getElementById('editOptB').value,
-                C: document.getElementById('editOptC').value,
-                D: document.getElementById('editOptD').value
-            };
-            q.correct = document.getElementById('editAnswer').value;
-            q.analysis = document.getElementById('editAnalysis').value;
-            saveBank();
             closeEdit();
             renderQuestions();
         }
 
-        function deleteQuestion() {
-            if (!confirm('确定删除此题？')) return;
-            bank.questions.splice(currentEditIdx, 1);
+        // Edit bank
+        function showEditBank() {
+            document.getElementById('editBankName').value = bank.name;
+            document.getElementById('editBankType').value = bank.type || 'exam';
+            document.getElementById('editBankTags').value = (bank.tags || []).join(',');
+            document.getElementById('editBankDesc').value = bank.description || '';
+            document.getElementById('editBankModal').classList.add('show');
+        }
+
+        function closeEditBank() {
+            document.getElementById('editBankModal').classList.remove('show');
+        }
+
+        function saveEditBank() {
+            var name = document.getElementById('editBankName').value.trim();
+            if (!name) { alert('请输入题库名称'); return; }
+            bank.name = name;
+            bank.type = document.getElementById('editBankType').value;
+            var tagsStr = document.getElementById('editBankTags').value.trim();
+            bank.tags = tagsStr ? tagsStr.split(/[,,]/).map(function(t) { return t.trim(); }).filter(function(t) { return t; }) : [];
+            bank.description = document.getElementById('editBankDesc').value.trim();
             saveBank();
-            closeEdit();
-            renderQuestions();
+            closeEditBank();
+            init();
+            alert('题库信息已更新');
+        }
+
+        function deleteBank() {
+            if (!confirm('确定删除此题库？\\n\\n警告：删除后无法恢复，所有题目数据将丢失！')) return;
+            if (!confirm('再次确认：你真的要删除 "' + bank.name + '" 吗？')) return;
+            var banks = JSON.parse(localStorage.getItem('quiz_banks') || '[]');
+            for (var i = 0; i < banks.length; i++) {
+                if (banks[i].id === bankId) { banks.splice(i, 1); break; }
+            }
+            localStorage.setItem('quiz_banks', JSON.stringify(banks));
+            localStorage.removeItem('quiz_bank');
+            alert('题库已删除');
+            window.location.href = 'banks.html';
         }
 
         function saveBank() {
