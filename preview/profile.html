@@ -30,6 +30,13 @@
         .profile-info { flex: 1; }
         .profile-name { font-size: 20px; font-weight: 600; color: #fff; }
         .profile-id { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+        .profile-back {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: #fff;
+        }
+        .profile-back:active { background: rgba(255,255,255,0.3); }
 
         .stats-bar {
             display: flex;
@@ -98,8 +105,15 @@
         <div class="profile-avatar" id="avatarText">用</div>
         <div class="profile-info">
             <div class="profile-name" id="profileName">用户</div>
-            <div class="profile-id" id="profileTime">登录时间：--</div>
+            <div class="profile-id" id="profileTime">登录时间：-</div>
         </div>
+        <div class="profile-back" onclick="goToBanks()" title="回到题库首页">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+    </div>
     </div>
 
     <div class="stats-bar">
@@ -189,6 +203,9 @@
         function handleLogout() {
             localStorage.removeItem('quiz_user');
             window.location.href = 'login.html';
+        }
+        function goToBanks() {
+            window.location.href = 'banks.html';
         }
     </script>
 </body>
