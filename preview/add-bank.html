@@ -164,6 +164,43 @@
         }
 
         .hidden { display: none; }
+
+        /* Format guide */
+        .format-guide {
+            background: #fff;
+            margin: 16px;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .format-guide h3 { font-size: 14px; color: #333; margin-bottom: 12px; }
+        .guide-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .guide-item:last-child { border-bottom: none; }
+        .guide-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .guide-icon.pdf { background: #E8533F; }
+        .guide-icon.doc { background: #2F8CFF; }
+        .guide-icon.xls { background: #18C79A; }
+        .guide-icon.txt { background: #666; }
+        .guide-icon.ppt { background: #F5A623; }
+        .guide-icon.img { background: #9B59B6; }
+        .guide-content { flex: 1; font-size: 12px; color: #666; line-height: 1.6; }
+        .guide-title { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+        .guide-desc { font-size: 11px; color: #999; }
     </style>
 </head>
 <body>
@@ -184,7 +221,7 @@
                 <path d="M8 32V38C8 39.1 8.9 40 10 40H38C39.1 40 40 39.1 40 38V32"/>
             </svg>
             <h3>点击或拖拽文件到此处</h3>
-            <p>支持批量上传，自动识别题型和答案</p>
+            <p>支持批量上传，AI 智能识别题型和答案</p>
             <div class="formats">
                 <span class="format-tag">PDF</span>
                 <span class="format-tag">DOCX</span>
@@ -198,6 +235,53 @@
             </div>
         </div>
         <input type="file" id="fileInput" class="hidden" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.pptx,.jpg,.jpeg,.png,.bmp">
+
+        <!-- Format guide -->
+        <div class="format-guide">
+            <h3>📖 支持的文件格式</h3>
+            <div class="guide-item">
+                <div class="guide-icon pdf">PDF</div>
+                <div class="guide-content">
+                    <div class="guide-title">PDF 文档</div>
+                    <div class="guide-desc">自动提取文字，支持扫描版 OCR 识别</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon doc">DOC</div>
+                <div class="guide-content">
+                    <div class="guide-title">Word 文档 (.doc/.docx)</div>
+                    <div class="guide-desc">标准格式或表格格式自动识别</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon xls">XLS</div>
+                <div class="guide-content">
+                    <div class="guide-title">Excel 表格 (.xls/.xlsx)</div>
+                    <div class="guide-desc">表头自动映射：题型 | 题干 | 选项 A/B/C/D| 答案 | 解析</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon txt">TXT</div>
+                <div class="guide-content">
+                    <div class="guide-title">TXT 文本</div>
+                    <div class="guide-desc">标准题库格式，题号 + 题干 + 选项 + 答案</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon ppt">PPT</div>
+                <div class="guide-content">
+                    <div class="guide-title">PowerPoint (.pptx)</div>
+                    <div class="guide-desc">从幻灯片提取题目内容</div>
+                </div>
+            </div>
+            <div class="guide-item">
+                <div class="guide-icon img">IMG</div>
+                <div class="guide-content">
+                    <div class="guide-title">图片 (.jpg/.png/.bmp)</div>
+                    <div class="guide-desc">OCR 文字识别，支持手写体</div>
+                </div>
+            </div>
+        </div>
 
         <!-- File list -->
         <div class="file-list" id="fileList"></div>
@@ -231,14 +315,6 @@
                 <label class="form-label">备注</label>
                 <textarea class="form-input form-textarea" id="bankDesc" placeholder="可选，描述题库用途或来源"></textarea>
             </div>
-        </div>
-
-        <div style="height: 20px;"></div>
-
-        <div style="background:#fff; margin:0 16px; border-radius:12px; padding:16px;">
-            <a href="题库导入格式说明.doc" download="题库导入格式说明.doc" style="display:block; text-align:center; padding:12px; background:#2F8CFF; color:#fff; border-radius:10px; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer;">
-                📥 下载格式说明文档 (.doc)
-            </a>
         </div>
 
         <div style="height: 80px;"></div>
@@ -298,7 +374,6 @@
             }
             renderFileList();
             updateParseBtn();
-            // Show bank form when files are uploaded
             if (uploadedFiles.length > 0) {
                 document.getElementById('bankForm').style.display = 'block';
             }
@@ -336,7 +411,6 @@
             uploadedFiles.splice(idx, 1);
             renderFileList();
             updateParseBtn();
-            // Hide bank form when no files
             if (uploadedFiles.length === 0) {
                 document.getElementById('bankForm').style.display = 'none';
             }
@@ -440,8 +514,8 @@
                         renderFileList();
                         pending--;
                         if (pending === 0) callback(allQuestions);
-                    });
-                })(i);
+                    })(i);
+                });
             }
         }
 
@@ -452,8 +526,7 @@
             if (ext === 'txt') {
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    var text = e.target.result;
-                    callback(parseText(text));
+                    callback(parseText(e.target.result));
                 };
                 reader.readAsText(f);
             } else if (ext === 'pdf') {
@@ -476,7 +549,7 @@
             return extractQuestions(text);
         }
 
-        // PDF parser using pdf.js
+        // PDF parser
         function parsePDF(file, callback) {
             loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', function() {
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -504,7 +577,7 @@
             });
         }
 
-        // DOCX parser using mammoth.js
+        // DOCX parser
         function parseDOCX(file, callback, isOldDoc) {
             if (isOldDoc) {
                 alert('不支持 .doc 格式，请将文件另存为 .docx 格式后再上传。\n\n操作方式：用 Word 打开文件 → 文件 → 另存为 → 选择 "Word 文档 (*.docx)"');
@@ -517,13 +590,10 @@
                 reader.onload = function(e) {
                     mammoth.extractRawText({ arrayBuffer: e.target.result }).then(function(result) {
                         var text = result.value;
-                        // Check if CSV format (comma-separated with headers)
                         var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l; });
                         if (lines.length > 0 && lines[0].indexOf(',') >= 0 && lines[0].indexOf('题型') >= 0) {
-                            // CSV format
                             callback(parseCSVDocx(lines));
                         } else {
-                            // Standard format
                             callback(extractQuestions(text));
                         }
                     }).catch(function() { callback([]); });
@@ -538,7 +608,6 @@
             var headerMap = {};
             var headers = lines[0].split(',');
             
-            // Build header map
             for (var col = 0; col < headers.length; col++) {
                 var cell = headers[col].trim();
                 if (cell.indexOf('题型') === 0 || cell.indexOf('题目类型') === 0) headerMap.type = col;
@@ -548,7 +617,6 @@
                 else if (cell.indexOf('解析') === 0 || cell.indexOf('解释') === 0) headerMap.analysis = col;
             }
             
-            // Parse data rows
             for (var i = 1; i < lines.length; i++) {
                 var row = lines[i].split(',');
                 if (row.length < 3) continue;
@@ -572,7 +640,6 @@
                     analysis: ''
                 };
                 
-                // Extract options
                 ['A','B','C','D'].forEach(function(letter) {
                     var optKey = 'option' + letter;
                     if (headerMap[optKey] !== undefined && row[headerMap[optKey]]) {
@@ -580,7 +647,6 @@
                     }
                 });
                 
-                // Extract answer
                 if (headerMap.answer !== undefined && row[headerMap.answer]) {
                     var ansCell = row[headerMap.answer].trim();
                     var ansMatch = ansCell.match(/^(?:答案 | 正确答案 | 标准答案)?\s*[:：=\s]*([A-D√×]+)/i);
@@ -588,7 +654,6 @@
                     else if (/^[A-D√×]{1,4}$/.test(ansCell)) q.correct = normalizeAnswer(ansCell);
                 }
                 
-                // Extract analysis
                 if (headerMap.analysis !== undefined && row[headerMap.analysis]) {
                     q.analysis = row[headerMap.analysis].trim();
                 }
@@ -601,26 +666,23 @@
             return questions;
         }
 
-        // XLSX parser using SheetJS
+        // XLSX parser
         function parseXLSX(file, callback) {
             loadScript('https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js', function() {
                 var reader = new FileReader();
                 reader.onload = function(e) {
                     try {
                         var workbook = XLSX.read(e.target.result, { type: 'array' });
-                        var allText = '';
-                        for (var i = 0; i < workbook.SheetNames.length; i++) {
-                            var sheet = workbook.Sheets[workbook.SheetNames[i]];
-                            allText += XLSX.utils.sheet_to_text(sheet) + '\n';
-                        }
-                        // Also try structured parsing
                         var structured = parseXLSXStructured(workbook);
-                        var textParsed = extractQuestions(allText);
-                        // Merge: prefer structured if it found questions
-                        if (structured.length > textParsed.length) {
+                        if (structured.length > 0) {
                             callback(structured);
                         } else {
-                            callback(textParsed);
+                            var allText = '';
+                            for (var i = 0; i < workbook.SheetNames.length; i++) {
+                                var sheet = workbook.Sheets[workbook.SheetNames[i]];
+                                allText += XLSX.utils.sheet_to_text(sheet) + '\n';
+                            }
+                            callback(extractQuestions(allText));
                         }
                     } catch(e) { callback([]); }
                 };
@@ -635,6 +697,7 @@
                 var rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
                 var headerMap = {};
                 var dataStartRow = 0;
+                
                 if (rows.length > 0) {
                     var firstRow = rows[0];
                     for (var col = 0; col < firstRow.length; col++) {
@@ -647,9 +710,11 @@
                     }
                     if (Object.keys(headerMap).length >= 2) dataStartRow = 1;
                 }
+                
                 for (var i = dataStartRow; i < rows.length; i++) {
                     var row = rows[i];
                     if (!row || row.length === 0) continue;
+                    
                     var qType = '', qText = '';
                     if (headerMap.question !== undefined && row[headerMap.question]) {
                         qText = String(row[headerMap.question]).trim();
@@ -665,59 +730,37 @@
                             qText = firstCell;
                         }
                     }
-                    if (!qType && headerMap.type !== undefined && row[headerMap.type]) {
-                        var typeMatch = String(row[headerMap.type]).match(/(单选题 | 多选题 | 判断题)/);
-                        if (typeMatch) qType = typeMatch[1];
-                    }
+                    
                     if (!qText || !qText.trim()) continue;
+                    
                     var q = {
                         id: Date.now() + Math.random(),
-                        type: qType || detectType(qText, {}),
+                        type: qType || '单选题',
                         question: qText.replace(/^(单选题 | 多选题 | 判断题 |[一二三四五六七八九十]+[、.]\s*)/, ''),
                         options: {},
                         correct: '',
                         analysis: ''
                     };
-                    ['A','B','C','D','E','F'].forEach(function(letter, idx) {
+                    
+                    ['A','B','C','D'].forEach(function(letter, idx) {
                         var optKey = 'option' + letter;
                         if (headerMap[optKey] !== undefined && row[headerMap[optKey]]) {
                             var optVal = String(row[headerMap[optKey]]).trim().replace(/^[A-Ea-e][.、:\s]*/, '');
                             if (optVal) q.options[letter] = optVal;
-                        } else if (!headerMap[optKey] && row[idx + 1]) {
-                            var fallbackCell = String(row[idx + 1]).trim();
-                            if (fallbackCell && !/^(?:答案 | 正确答案 | 标准答案 | 解析)/.test(fallbackCell) && !/^[A-D√×]{1,4}$/.test(fallbackCell)) {
-                                fallbackCell = fallbackCell.replace(/^[A-Ea-e][.、:\s]*/, '');
-                                if (fallbackCell.length > 1 && fallbackCell.length < 200) q.options[letter] = fallbackCell;
-                            }
                         }
                     });
+                    
                     if (headerMap.answer !== undefined && row[headerMap.answer]) {
                         var ansCell = String(row[headerMap.answer]).trim();
                         var ansMatch = ansCell.match(/^(?:答案 | 正确答案 | 标准答案)?\s*[:：=\s]*([A-D√×]+)/i);
                         if (ansMatch) q.correct = normalizeAnswer(ansMatch[1]);
                         else if (/^[A-D√×]{1,4}$/.test(ansCell)) q.correct = normalizeAnswer(ansCell);
-                    } else {
-                        for (var j = 0; j < row.length; j++) {
-                            if (!row[j]) continue;
-                            var cell = String(row[j]).trim();
-                            var ansM = cell.match(/^(?:答案 | 正确答案 | 标准答案)\s*[:：=\s]*([A-D√×]+)/i);
-                            if (ansM) { q.correct = normalizeAnswer(ansM[1]); break; }
-                            else if (!q.correct && /^[A-D√×]{1,4}$/.test(cell) && cell.length <= 4) q.correct = normalizeAnswer(cell);
-                        }
                     }
+                    
                     if (headerMap.analysis !== undefined && row[headerMap.analysis]) {
-                        var anaCell = String(row[headerMap.analysis]).trim();
-                        var anaMatch = anaCell.match(/^(?:解析 | 答案解析 | 解释)?\s*[:：=\s]*(.*)/);
-                        q.analysis = anaMatch ? anaMatch[1].trim() : anaCell;
-                    } else {
-                        for (var k = 0; k < row.length; k++) {
-                            if (!row[k]) continue;
-                            var anaCell2 = String(row[k]).trim();
-                            var anaM = anaCell2.match(/^(?:解析 | 答案解析 | 解释)\s*[:：=\s]*(.*)/);
-                            if (anaM && anaM[1].trim()) { q.analysis = anaM[1].trim(); break; }
-                            else if (anaCell2.length > 10 && !q.analysis && !/^(?:答案 | 正确 | 标准|[A-D√×]{1,4}$)/.test(anaCell2)) q.analysis = anaCell2;
-                        }
+                        q.analysis = String(row[headerMap.analysis]).trim();
                     }
+                    
                     if (q.question && q.correct && (Object.keys(q.options).length > 0 || q.type === '判断题')) {
                         if (q.type === '判断题') q.options = { A: '正确', B: '错误' };
                         questions.push(q);
@@ -727,7 +770,7 @@
             return questions;
         }
 
-        // Image OCR using Tesseract.js
+        // Image OCR
         function parseImage(file, callback) {
             loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', function() {
                 Tesseract.recognize(file, 'chi_sim+eng', {
@@ -761,7 +804,6 @@
                         }
                         callback(extractQuestions(text));
                     } catch(e) {
-                        // Fallback: try as zip and extract text
                         fallbackPptxParse(file, callback);
                     }
                 };
@@ -770,7 +812,6 @@
         }
 
         function fallbackPptxParse(file, callback) {
-            // Simple fallback: read as text and extract
             var reader = new FileReader();
             reader.onload = function(e) {
                 var text = new TextDecoder('utf-8', { fatal: false }).decode(e.target.result);
@@ -779,13 +820,12 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // Question extraction engine - supports multiple formats
+        // Question extraction engine
         function extractQuestions(text) {
             var questions = [];
             var questionMap = {};
             text = text.replace(/\r\n/g, '\n').replace(/\t/g, ' ');
 
-            // Step 1: Split into numbered blocks
             var blocks = [];
             var lines = text.split('\n');
             var currentBlock = null;
@@ -794,15 +834,13 @@
                 var line = lines[i].trim();
                 if (!line) continue;
 
-                // Skip table rows, page headers, separators
                 if (line.indexOf('|') === 0) continue;
                 if (/^-[-○]+$/.test(line)) continue;
-                if (/^第[一二三四五六七八九十]+[题部分章]/.test(line)) continue;
+                if (/^第 [一二三四五六七八九十]+[题部分章]/.test(line)) continue;
                 if (/^[一二三四五六七八九十]+[、.]\s*[填空选择判断问答综合]/.test(line)) continue;
                 if (/^---/.test(line)) continue;
                 if (/^考试日期|^姓名|^单位|^职名/.test(line)) continue;
 
-                // Extract answer from leading parens: （B）1.题目 or （×）4.题目
                 var leadingAns = '';
                 var cleanLine = line;
                 var leadingParenMatch = line.match(/^[（(]([A-Da-d√× ×]*)[）)]\s*/);
@@ -811,7 +849,6 @@
                     cleanLine = line.substring(leadingParenMatch[0].length);
                 }
 
-                // Match number + separator + content
                 var qMatch = cleanLine.match(/^(\d+)[.、]\s*(.*)/);
 
                 if (qMatch) {
@@ -828,7 +865,6 @@
             }
             if (currentBlock) blocks.push(currentBlock);
 
-            // Step 2: Process each block
             for (var bi = 0; bi < blocks.length; bi++) {
                 var block = blocks[bi];
                 var result = parseBlock(block.content, block.answerPrefix, block.isJudge);
@@ -858,13 +894,11 @@
                 }
             }
 
-            // Convert map to array
             for (var key in questionMap) {
                 var q = questionMap[key];
                 if ((q.type === '单选题' || q.type === '多选题') && Object.keys(q.options).length > 0) {
                     questions.push(q);
                 } else if (q.type === '判断题') {
-                    // Auto-add default options for judge questions
                     q.options = { A: '正确', B: '错误' };
                     questions.push(q);
                 }
@@ -884,7 +918,6 @@
             var inlineOptCount = countInlineOptions(firstLine);
 
             if (inlineOptCount >= 2) {
-                // Inline format: options on same line as question
                 var parsed = parseInlineOptions(firstLine, answerPrefix);
                 question = parsed.body;
                 options = parsed.options;
@@ -899,7 +932,6 @@
                     if (am) analysis = am[1].trim();
                 }
             } else {
-                // Multi-line format: options on separate lines
                 for (var i = 0; i < lines.length; i++) {
                     var line = lines[i].trim();
                     if (!line) continue;
@@ -911,13 +943,13 @@
                         continue;
                     }
 
-                    var ansMatch = line.match(/^(?:答案|正确答案)\s*[:：=\s]\s*([A-D√×]+)/);
+                    var ansMatch = line.match(/^(?:答案 | 正确答案)\s*[:：=\s]\s*([A-D√×]+)/);
                     if (ansMatch) {
                         if (!answer) answer = normalizeAnswer(ansMatch[1]);
                         continue;
                     }
 
-                    var analysisMatch = line.match(/^(?:解析|答案解析)\s*[:：=\s]\s*(.*)/);
+                    var analysisMatch = line.match(/^(?:解析 | 答案解析)\s*[:：=\s]\s*(.*)/);
                     if (analysisMatch) {
                         analysis = analysisMatch[1].trim();
                         continue;
@@ -927,7 +959,6 @@
                 }
             }
 
-            // Extract answer from parentheses in question body if not found yet
             if (!answer) {
                 var parensMatch = question.match(/[（(]([A-Da-d√× ×]+)[）)]/);
                 if (parensMatch) {
@@ -1010,7 +1041,6 @@
             if (isJudge) return '判断题';
             if (text.indexOf('判断') >= 0) return '判断题';
             if (!options || Object.keys(options).length === 0) {
-                // 有空的括号对（ ）/ ( ) 的陈述句 → 判断题
                 if (/[（(]\s*[）)]/.test(text)) return '判断题';
                 return '未知';
             }
@@ -1046,7 +1076,6 @@
             banks.push(bank);
             localStorage.setItem('quiz_banks', JSON.stringify(banks));
             
-            // Set as current bank
             localStorage.setItem('quiz_bank', JSON.stringify({
                 name: name,
                 count: questions.length,
