@@ -7,7 +7,35 @@
   "scripts": {
     "desktop": "electron .",
     "desktop:pack": "electron-builder --dir",
+    "desktop:dist": "electron-builder",
     "android:sync": "node scripts/sync-android-assets.js"
+  },
+  "build": {
+    "appId": "com.quiz.app",
+    "productName": "简约刷题",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "*.html",
+      "js/**",
+      "css/**",
+      "desktop/**",
+      "题库导入格式说明.doc",
+      "题库导入格式说明.md"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "icon": "desktop/icon.png"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "desktop/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "desktop/icon.png"
+    }
   },
   "dependencies": {
     "@capacitor/android": "^5.0.0",
