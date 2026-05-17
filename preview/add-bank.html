@@ -504,7 +504,23 @@
                     uploadedFiles[idx].status = 'parsing';
                     renderFileList();
 
+                    // Set timeout to ensure callback is called
+                    var timeoutCalled = false;
+                    var timeout = setTimeout(function() {
+                        if (timeoutCalled) return;
+                        timeoutCalled = true;
+                        console.error('Parse timeout for file:', uploadedFiles[idx].file.name);
+                        uploadedFiles[idx].status = 'error';
+                        renderFileList();
+                        pending--;
+                        if (pending === 0) callback(allQuestions);
+                    }, 60000); // 60 second timeout per file
+
                     parseFile(uploadedFiles[idx], function(questions) {
+                        if (timeoutCalled) return;
+                        timeoutCalled = true;
+                        clearTimeout(timeout);
+                        
                         if (questions.length > 0) {
                             uploadedFiles[idx].status = 'done';
                             allQuestions = allQuestions.concat(questions);
@@ -514,8 +530,8 @@
                         renderFileList();
                         pending--;
                         if (pending === 0) callback(allQuestions);
-                    })(i);
-                });
+                    });
+                })(i);
             }
         }
 
@@ -552,26 +568,58 @@
         // PDF parser
         function parsePDF(file, callback) {
             loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', function() {
+                if (typeof pdfjsLib === 'undefined') {
+                    console.error('PDF.js not loaded');
+                    callback([]);
+                    return;
+                }
                 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    var typedarray = new Uint8Array(e.target.result);
-                    pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
-                        var textParts = [];
-                        var pagesLoaded = 0;
-                        for (var i = 1; i <= pdf.numPages; i++) {
-                            pdf.getPage(i).then(function(page) {
-                                page.getTextContent().then(function(content) {
-                                    var pageText = content.items.map(function(item) { return item.str; }).join(' ');
-                                    textParts.push(pageText);
+                    try {
+                        var typedarray = new Uint8Array(e.target.result);
+                        pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
+                            var textParts = [];
+                            var pagesLoaded = 0;
+                            var totalPages = pdf.numPages;
+                            
+                            if (totalPages === 0) {
+                                callback([]);
+                                return;
+                            }
+                            
+                            for (var i = 1; i <= totalPages; i++) {
+                                pdf.getPage(i).then(function(page) {
+                                    page.getTextContent().then(function(content) {
+                                        var pageText = content.items.map(function(item) { return item.str; }).join(' ');
+                                        textParts.push(pageText);
+                                        pagesLoaded++;
+                                        if (pagesLoaded === totalPages) {
+                                            var result = extractQuestions(textParts.join('\n'));
+                                            callback(result);
+                                        }
+                                    }).catch(function(err) {
+                                        console.error('Error reading page:', err);
+                                        if (pagesLoaded === totalPages - 1) callback([]);
+                                    });
+                                }).catch(function(err) {
+                                    console.error('Error getting page:', err);
                                     pagesLoaded++;
-                                    if (pagesLoaded === pdf.numPages) {
-                                        callback(extractQuestions(textParts.join('\n')));
-                                    }
+                                    if (pagesLoaded === totalPages) callback([]);
                                 });
-                            });
-                        }
-                    }).catch(function() { callback([]); });
+                            }
+                        }).catch(function(err) {
+                            console.error('Error loading PDF:', err);
+                            callback([]);
+                        });
+                    } catch(err) {
+                        console.error('Error reading file:', err);
+                        callback([]);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error');
+                    callback([]);
                 };
                 reader.readAsArrayBuffer(file);
             });
@@ -586,19 +634,35 @@
             }
             
             loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', function() {
+                if (typeof mammoth === 'undefined') {
+                    console.error('Mammoth.js not loaded');
+                    callback([]);
+                    return;
+                }
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    mammoth.extractRawText({ arrayBuffer: e.target.result }).then(function(result) {
-                        var text = result.value;
-                        var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l; });
-                        if (lines.length > 0 && lines[0].indexOf(',') >= 0 && lines[0].indexOf('题型') >= 0) {
-                            callback(parseCSVDocx(lines));
-                        } else {
-                            callback(extractQuestions(text));
-                        }
-                    }).catch(function() { callback([]); });
+                    try {
+                        mammoth.extractRawText({ arrayBuffer: e.target.result }).then(function(result) {
+                            var text = result.value;
+                            var lines = text.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l; });
+                            if (lines.length > 0 && lines[0].indexOf(',') >= 0 && lines[0].indexOf('题型') >= 0) {
+                                callback(parseCSVDocx(lines));
+                            } else {
+                                callback(extractQuestions(text));
+                            }
+                        }).catch(function(err) {
+                            console.error('Mammoth extraction error:', err);
+                            callback([]);
+                        });
+                    } catch(err) {
+                        console.error('DOCX parse error:', err);
+                        callback([]);
+                    }
                 };
-                reader.onerror = function() { callback([]); };
+                reader.onerror = function() {
+                    console.error('FileReader error for DOCX');
+                    callback([]);
+                };
                 reader.readAsArrayBuffer(file);
             });
         }
@@ -669,6 +733,11 @@
         // XLSX parser
         function parseXLSX(file, callback) {
             loadScript('https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js', function() {
+                if (typeof XLSX === 'undefined') {
+                    console.error('SheetJS not loaded');
+                    callback([]);
+                    return;
+                }
                 var reader = new FileReader();
                 reader.onload = function(e) {
                     try {
@@ -684,7 +753,14 @@
                             }
                             callback(extractQuestions(allText));
                         }
-                    } catch(e) { callback([]); }
+                    } catch(err) {
+                        console.error('XLSX parse error:', err);
+                        callback([]);
+                    }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error for XLSX');
+                    callback([]);
                 };
                 reader.readAsArrayBuffer(file);
             });
@@ -773,6 +849,11 @@
         // Image OCR
         function parseImage(file, callback) {
             loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', function() {
+                if (typeof Tesseract === 'undefined') {
+                    console.error('Tesseract.js not loaded');
+                    callback([]);
+                    return;
+                }
                 Tesseract.recognize(file, 'chi_sim+eng', {
                     logger: function(m) {
                         if (m.status === 'recognizing text') {
@@ -781,13 +862,21 @@
                     }
                 }).then(function(result) {
                     callback(extractQuestions(result.data.text));
-                }).catch(function() { callback([]); });
+                }).catch(function(err) {
+                    console.error('OCR error:', err);
+                    callback([]);
+                });
             });
         }
 
         // PPTX parser
         function parsePPTX(file, callback) {
             loadScript('https://cdn.jsdelivr.net/npm/pptx2json@0.1.3/dist/pptx2json.min.js', function() {
+                if (typeof Pptx2json === 'undefined') {
+                    console.error('Pptx2json not loaded');
+                    fallbackPptxParse(file, callback);
+                    return;
+                }
                 var reader = new FileReader();
                 reader.onload = function(e) {
                     try {
@@ -803,9 +892,14 @@
                             }
                         }
                         callback(extractQuestions(text));
-                    } catch(e) {
+                    } catch(err) {
+                        console.error('PPTX parse error:', err);
                         fallbackPptxParse(file, callback);
                     }
+                };
+                reader.onerror = function() {
+                    console.error('FileReader error for PPTX');
+                    fallbackPptxParse(file, callback);
                 };
                 reader.readAsArrayBuffer(file);
             });
@@ -814,8 +908,17 @@
         function fallbackPptxParse(file, callback) {
             var reader = new FileReader();
             reader.onload = function(e) {
-                var text = new TextDecoder('utf-8', { fatal: false }).decode(e.target.result);
-                callback(extractQuestions(text));
+                try {
+                    var text = new TextDecoder('utf-8', { fatal: false }).decode(e.target.result);
+                    callback(extractQuestions(text));
+                } catch(err) {
+                    console.error('Fallback PPTX error:', err);
+                    callback([]);
+                }
+            };
+            reader.onerror = function() {
+                console.error('FileReader error for fallback PPTX');
+                callback([]);
             };
             reader.readAsArrayBuffer(file);
         }
@@ -1047,7 +1150,7 @@
             return '单选题';
         }
 
-        // Script loader
+        // Script loader with timeout and error handling
         function loadScript(url, callback) {
             if (document.querySelector('script[src="' + url + '"]')) {
                 callback();
@@ -1055,9 +1158,26 @@
             }
             var s = document.createElement('script');
             s.src = url;
-            s.onload = callback;
-            s.onerror = function() { callback(); };
+            var loaded = false;
+            s.onload = function() {
+                loaded = true;
+                callback();
+            };
+            s.onerror = function() {
+                loaded = true;
+                console.error('Failed to load script:', url);
+                callback();
+            };
             document.head.appendChild(s);
+            
+            // Timeout after 15 seconds
+            setTimeout(function() {
+                if (!loaded) {
+                    console.error('Script load timeout:', url);
+                    document.head.removeChild(s);
+                    callback();
+                }
+            }, 15000);
         }
 
         // Save bank
