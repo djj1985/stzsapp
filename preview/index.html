@@ -341,6 +341,12 @@
                     if (banks[i].id === bank.id) {
                         document.getElementById('displayTime').textContent =
                             '登录时间：' + user.loginTime + ' · ' + bank.name + ' (' + banks[i].questions.length + '题)';
+                        
+                        // Update sequential practice card
+                        var totalQuestions = banks[i].questions.length;
+                        var progress = JSON.parse(localStorage.getItem('quiz_progress_' + bank.id) || 'null');
+                        var currentIdx = progress ? (progress.currentIndex || 0) + 1 : 1;
+                        document.getElementById('sequentialDesc').textContent = currentIdx + '/' + totalQuestions;
                         break;
                     }
                 }

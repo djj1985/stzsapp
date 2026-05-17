@@ -118,7 +118,11 @@
     <div class="fav-list" id="favList"></div>
 
     <script>
-        var favorites = JSON.parse(localStorage.getItem('quiz_favorites') || '[]');
+        // Get current bank ID for isolated storage
+        var params = new URLSearchParams(window.location.search);
+        var currentBankId = params.get('bank') || '';
+        var favKey = currentBankId ? 'quiz_favorites_' + currentBankId : 'quiz_favorites';
+        var favorites = JSON.parse(localStorage.getItem(favKey) || '[]');
 
         (function init() {
             var now = new Date();
@@ -144,7 +148,9 @@
             var html = '';
             for (var i = 0; i < items.length; i++) {
                 var f = items[i];
-                html += '<div class="fav-item" data-type="' + f.type + '" onclick="window.location.href=\'answer.html?mode=review&id=' + f.questionId + '\'">';
+                var viewUrl = 'answer.html?mode=review&id=' + f.questionId;
+                if (currentBankId) viewUrl += '&bank=' + currentBankId;
+                html += '<div class="fav-item" data-type="' + f.type + '" onclick="window.location.href=\'' + viewUrl + '\'">';
                 html += '<div class="fav-header">';
                 html += '<span class="fav-type">' + f.type + '</span>';
                 html += '<span class="fav-action" onclick="event.stopPropagation();removeFav(' + f.questionId + ')">取消收藏</span>';
@@ -175,7 +181,7 @@
             for (var i = favorites.length - 1; i >= 0; i--) {
                 if (favorites[i].questionId === id) { favorites.splice(i, 1); break; }
             }
-            localStorage.setItem('quiz_favorites', JSON.stringify(favorites));
+            localStorage.setItem(favKey, JSON.stringify(favorites));
             // Re-render
             var activeTab = document.querySelector('.filter-tab.active');
             var type = activeTab ? activeTab.textContent : '全部';
@@ -188,14 +194,16 @@
         function clearFavorites() {
             if (favorites.length === 0) return;
             if (confirm('确定要清空所有收藏吗？')) {
-                localStorage.removeItem('quiz_favorites');
+                localStorage.removeItem(favKey);
                 window.location.reload();
             }
         }
 
         function doFavPractice() {
             if (favorites.length === 0) { alert('暂无收藏'); return; }
-            window.location.href = 'answer.html?mode=fav-practice';
+            var url = 'answer.html?mode=fav-practice';
+            if (currentBankId) url += '&bank=' + currentBankId;
+            window.location.href = url;
         }
     </script>
 <script src="js/desktop-layout.js"></script>

@@ -175,8 +175,13 @@
     <div class="content" id="wrongList"></div>
 
     <script>
-        var mistakes = JSON.parse(localStorage.getItem('quiz_mistakes') || '[]');
-        var totalAnswered = parseInt(localStorage.getItem('quiz_total_answered') || '0');
+        // Get current bank ID for isolated storage
+        var params = new URLSearchParams(window.location.search);
+        var currentBankId = params.get('bank') || '';
+        var storageKey = currentBankId ? 'quiz_mistakes_' + currentBankId : 'quiz_mistakes';
+        var mistakes = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        var totalAnsweredKey = currentBankId ? 'quiz_total_answered_' + currentBankId : 'quiz_total_answered';
+        var totalAnswered = parseInt(localStorage.getItem(totalAnsweredKey) || '0');
 
         (function init() {
             var today = new Date().toDateString();
@@ -232,24 +237,30 @@
         }
 
         function viewMistake(id) {
-            window.location.href = 'answer.html?mode=review&id=' + id;
+            var url = 'answer.html?mode=review&id=' + id;
+            if (currentBankId) url += '&bank=' + currentBankId;
+            window.location.href = url;
         }
 
         function doMistakePractice() {
             if (mistakes.length === 0) { alert('暂无错题'); return; }
-            window.location.href = 'answer.html?mode=mistake-practice';
+            var url = 'answer.html?mode=mistake-practice';
+            if (currentBankId) url += '&bank=' + currentBankId;
+            window.location.href = url;
         }
 
         function doMistakeExam() {
             if (mistakes.length === 0) { alert('暂无错题'); return; }
-            window.location.href = 'answer.html?mode=mistake-exam';
+            var url = 'answer.html?mode=mistake-exam';
+            if (currentBankId) url += '&bank=' + currentBankId;
+            window.location.href = url;
         }
 
         function clearAllMistakes() {
             if (mistakes.length === 0) return;
             if (confirm('确定要清空所有错题吗？')) {
-                localStorage.removeItem('quiz_mistakes');
-                localStorage.removeItem('quiz_total_answered');
+                localStorage.removeItem(storageKey);
+                localStorage.removeItem(totalAnsweredKey);
                 window.location.reload();
             }
         }

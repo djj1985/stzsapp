@@ -30,7 +30,7 @@
 
         .question-header {
             background: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0; margin-top: 8px;
         }
         .q-num { font-size: 14px; color: #666; }
         .q-num span { color: #2F8CFF; font-weight: 600; }
@@ -207,8 +207,9 @@
         var mode = 'practice';
         var examTimer = null;
         var examTimeLeft = 0;
-        var favorites = JSON.parse(localStorage.getItem('quiz_favorites') || '[]');
-        var mistakes = JSON.parse(localStorage.getItem('quiz_mistakes') || '[]');
+        var currentBankId = null;
+        var favorites = [];
+        var mistakes = [];
         var totalAnswered = parseInt(localStorage.getItem('quiz_total_answered') || '0');
         var showAnalysisOnAnswer = true;
 
@@ -219,6 +220,13 @@
             var reviewId = params.get('id');
             var bankParam = params.get('bank');
             var examTime = parseInt(params.get('time')) || 40;
+
+            // Get current bank ID for isolated storage
+            currentBankId = bankParam || '';
+            var storageKey = currentBankId ? 'quiz_mistakes_' + currentBankId : 'quiz_mistakes';
+            var favKey = currentBankId ? 'quiz_favorites_' + currentBankId : 'quiz_favorites';
+            favorites = JSON.parse(localStorage.getItem(favKey) || '[]');
+            mistakes = JSON.parse(localStorage.getItem(storageKey) || '[]');
 
             // Check if loading from imported bank
             var bankQuestions = null;
@@ -445,10 +453,37 @@
         }
 
         function recordMistake(q, userAns) {
+            var storageKey = currentBankId ? 'quiz_mistakes_' + currentBankId : 'quiz_mistakes';
             var existing = null;
             for (var i = 0; i < mistakes.length; i++) {
                 if (mistakes[i].questionId === q.id) { existing = mistakes[i]; break; }
             }
+            if (existing) {
+                existing.wrongCount++;
+                existing.date = new Date().toLocaleString();
+            } else {
+                mistakes.push({
+                    questionId: q.id,
+                    type: q.type,
+                    question: q.question,
+                    userAnswer: userAns,
+                    correctAnswer: q.correct,
+                    analysis: q.analysis,
+                    date: new Date().toLocaleString(),
+                    wrongCount: 1
+                });
+            }
+            localStorage.setItem(storageKey, JSON.stringify(mistakes));
+        }
+
+        function recordCorrect(q) {
+            var storageKey = currentBankId ? 'quiz_mistakes_' + currentBankId : 'quiz_mistakes';
+            // Remove from mistakes if it was there
+            for (var i = mistakes.length - 1; i >= 0; i--) {
+                if (mistakes[i].questionId === q.id) { mistakes.splice(i, 1); break; }
+            }
+            localStorage.setItem(storageKey, JSON.stringify(mistakes));
+        }
             if (existing) {
                 existing.wrongCount++;
                 existing.date = new Date().toLocaleString();
@@ -573,6 +608,7 @@
 
         function toggleFav() {
             var q = questions[currentQ];
+            var favKey = currentBankId ? 'quiz_favorites_' + currentBankId : 'quiz_favorites';
             var idx = -1;
             for (var i = 0; i < favorites.length; i++) {
                 if (favorites[i].questionId === q.id) { idx = i; break; }
@@ -587,7 +623,7 @@
                     date: new Date().toLocaleDateString()
                 });
             }
-            localStorage.setItem('quiz_favorites', JSON.stringify(favorites));
+            localStorage.setItem(favKey, JSON.stringify(favorites));
             updateFavBtn();
         }
 
